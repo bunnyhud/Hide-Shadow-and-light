@@ -1,0 +1,6 @@
+{
+  "name": "Тень и Свет",
+  "description": "3D прятки по сети для 2–16 игроков с динамическим освещением, фонариками, укрытиями, скинами, голосовым proximity-чатом и мобильным джойстиком.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
