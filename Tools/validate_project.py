@@ -27,6 +27,7 @@ REQUIRED_FILES = (
     "Assets/Scripts/Networking/NoisePingBroadcaster.cs",
     "Assets/Scripts/Networking/LanRoomDiscovery.cs",
     "Assets/Scripts/Player/PlayerController.cs",
+    "Assets/Scripts/Player/PlayerVisualController.cs",
     "Assets/Scripts/Player/FlashlightController.cs",
     "Assets/Scripts/UI/LobbyUIController.cs",
     "Assets/Scripts/UI/GameSettingsController.cs",
