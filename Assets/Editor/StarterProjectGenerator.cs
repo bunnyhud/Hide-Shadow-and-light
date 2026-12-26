@@ -221,6 +221,7 @@ namespace HideAndSeek.Editor
 
             GameObject managers = new GameObject("GameSystems");
             managers.AddComponent<NetworkIdentity>();
+            managers.AddComponent<MobileRuntimeTuning>();
             GameManager gameManager = managers.AddComponent<GameManager>();
             SetObjectReference(gameManager, "gameConfig", gameConfig);
             managers.AddComponent<MapGenerator>();
