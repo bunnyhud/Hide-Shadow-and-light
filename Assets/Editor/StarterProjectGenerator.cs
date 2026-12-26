@@ -121,6 +121,7 @@ namespace HideAndSeek.Editor
                 new Vector3(0.18f, 0.34f, 0f), new Vector3(0.22f, 0.48f, 0.22f),
                 bodyMaterial, Vector3.zero);
             root.AddComponent<PlayerVisualController>();
+            root.AddComponent<PlayerVisualMotion>();
 
             CharacterController characterController =
                 root.AddComponent<CharacterController>();
