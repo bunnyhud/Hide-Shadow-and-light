@@ -92,6 +92,7 @@ namespace HideAndSeek.Editor
             }
             root.AddComponent<PlayerMatchState>();
             root.AddComponent<MatchInteractionController>();
+            root.AddComponent<NoisePingBroadcaster>();
 
             CharacterController characterController =
                 root.AddComponent<CharacterController>();
