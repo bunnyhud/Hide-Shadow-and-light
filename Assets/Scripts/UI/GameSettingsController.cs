@@ -18,6 +18,14 @@ namespace HideAndSeek.UI
 
         private void Start()
         {
+            int savedQuality = PlayerPrefs.GetInt(
+                "hide_and_seek.quality_level",
+                QualitySettings.GetQualityLevel());
+            if (QualitySettings.names.Length > 0)
+                QualitySettings.SetQualityLevel(
+                    Mathf.Clamp(savedQuality, 0, QualitySettings.names.Length - 1),
+                    true);
+
             if (sensitivitySlider != null)
             {
                 sensitivitySlider.minValue = 0.1f;
