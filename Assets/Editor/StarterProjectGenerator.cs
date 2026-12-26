@@ -262,7 +262,8 @@ namespace HideAndSeek.Editor
 
             GameObject previewCameraObject = new GameObject("EditorPreviewCamera");
             Camera previewCamera = previewCameraObject.AddComponent<Camera>();
-            previewCamera.tag = "MainCamera";
+            previewCamera.tag = "Untagged";
+            previewCamera.enabled = false;
             previewCameraObject.transform.position = new Vector3(0f, 8f, -12f);
             previewCameraObject.transform.rotation = Quaternion.Euler(25f, 0f, 0f);
 
