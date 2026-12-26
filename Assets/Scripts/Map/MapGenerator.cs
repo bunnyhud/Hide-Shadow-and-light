@@ -22,6 +22,12 @@ namespace HideAndSeek.Map
         private readonly List<GameObject> spawnedObjects = new List<GameObject>();
 
         public Terrain GeneratedTerrain => generatedTerrain;
+
+        public void SetMapConfig(MapConfig config)
+        {
+            if (config == null) return;
+            mapConfig = config;
+        }
         public int CurrentSeed { get; private set; }
 
         private void Start()
