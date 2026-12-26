@@ -32,7 +32,7 @@ namespace HideAndSeek.Networking
                 NetworkServer.spawned.TryGetValue(occupantNetId, out NetworkIdentity occupant))
             {
                 PlayerMatchState state = occupant.GetComponent<PlayerMatchState>();
-                if (state != null) state.SetHidden(false);
+                if (state != null) state.ServerOnHideableSpotDestroyed(netId);
             }
             occupantNetId = 0;
             base.OnStopServer();
