@@ -1,5 +1,4 @@
 using System;
-using HideAndSeek.Input;
 using Mirror;
 using UnityEngine;
 
@@ -13,9 +12,7 @@ namespace HideAndSeek.Player
     {
         [Header("Ссылки")]
         [SerializeField] private Light flashlightLight;
-        [SerializeField] private InputSettings inputSettings;
-        [SerializeField] private KeyboardMouseInputReader keyboardInput;
-        [SerializeField] private TouchInputReader touchInput;
+        [SerializeField] private PlayerController playerController;
         [SerializeField] private FlashlightConfig flashlightConfig;
 
         [SyncVar(hook = nameof(OnModeChanged))]
@@ -33,6 +30,22 @@ namespace HideAndSeek.Player
         public event Action<FlashlightMode> ModeChanged;
         public event Action<float, float> BatteryChanged;
 
+        private void OnEnable()
+        {
+            if (playerController != null)
+            {
+                playerController.FlashlightToggleRequested += ToggleFlashlight;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (playerController != null)
+            {
+                playerController.FlashlightToggleRequested -= ToggleFlashlight;
+            }
+        }
+
         private void Start()
         {
             if (isServer && flashlightConfig != null)
@@ -45,11 +58,6 @@ namespace HideAndSeek.Player
 
         private void Update()
         {
-            if (isLocalPlayer)
-            {
-                ReadToggleInput();
-            }
-
             if (!isServer || flashlightConfig == null ||
                 currentMode == FlashlightMode.Off)
             {
@@ -140,29 +148,6 @@ namespace HideAndSeek.Player
             currentMode = currentMode == FlashlightMode.Wide
                 ? FlashlightMode.Focused
                 : FlashlightMode.Wide;
-        }
-
-        private void ReadToggleInput()
-        {
-            if (inputSettings == null)
-            {
-                return;
-            }
-
-            if (inputSettings.ControlMode == InputControlMode.KeyboardAndMouse)
-            {
-                if (keyboardInput != null && keyboardInput.FlashlightPressed)
-                {
-                    ToggleFlashlight();
-                }
-
-                return;
-            }
-
-            if (touchInput != null && touchInput.ConsumeFlashlight())
-            {
-                ToggleFlashlight();
-            }
         }
 
         private void OnModeChanged(FlashlightMode oldMode, FlashlightMode newMode)
