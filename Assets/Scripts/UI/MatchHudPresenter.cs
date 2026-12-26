@@ -15,7 +15,9 @@ namespace HideAndSeek.UI
         [SerializeField] private TMP_Text noiseText;
 
         private MatchRoundCoordinator coordinator;
+        private NetworkIdentity cachedLocalIdentity;
         private PlayerMatchState localPlayer;
+        private float nextCoordinatorSearchTime;
         private float noiseVisibleUntil;
 
         private void OnEnable()
@@ -37,13 +39,20 @@ namespace HideAndSeek.UI
 
         private void Update()
         {
-            if (coordinator == null)
+            if (coordinator == null && Time.unscaledTime >= nextCoordinatorSearchTime)
+            {
                 coordinator = FindObjectOfType<MatchRoundCoordinator>();
+                nextCoordinatorSearchTime = Time.unscaledTime + 1f;
+            }
 
-            if (NetworkClient.active && NetworkClient.localPlayer != null)
-                localPlayer = NetworkClient.localPlayer.GetComponent<PlayerMatchState>();
-            else
-                localPlayer = null;
+            NetworkIdentity currentIdentity = NetworkClient.active ? NetworkClient.localPlayer : null;
+            if (currentIdentity != cachedLocalIdentity)
+            {
+                cachedLocalIdentity = currentIdentity;
+                localPlayer = cachedLocalIdentity != null
+                    ? cachedLocalIdentity.GetComponent<PlayerMatchState>()
+                    : null;
+            }
 
             if (noiseText != null && Time.time > noiseVisibleUntil)
                 noiseText.text = string.Empty;
