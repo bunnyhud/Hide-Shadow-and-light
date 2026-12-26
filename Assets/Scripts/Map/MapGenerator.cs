@@ -300,8 +300,11 @@ namespace HideAndSeek.Map
             if (material != null)
                 instance.GetComponent<Renderer>().sharedMaterial = material;
 
-            Collider collider = instance.GetComponent<Collider>();
-            if (collider != null) Destroy(collider);
+            if (type == PrimitiveType.Sphere)
+            {
+                Collider canopyCollider = instance.GetComponent<Collider>();
+                if (canopyCollider != null) Destroy(canopyCollider);
+            }
             return instance;
         }
 
