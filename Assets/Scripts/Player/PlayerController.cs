@@ -7,8 +7,8 @@ using UnityEngine;
 namespace HideAndSeek.Player
 {
     /// <summary>
-    /// Локальное FPS-управление персонажем. Для сетевой синхронизации положения
-    /// на prefab позже потребуется настроить подходящий Mirror NetworkTransform.
+    /// Локальное FPS-управление персонажем. Сетевая синхронизация положения
+    /// настраивается отдельным Mirror NetworkTransform в Player Prefab.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : NetworkBehaviour
