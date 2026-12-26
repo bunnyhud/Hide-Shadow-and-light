@@ -61,6 +61,15 @@ namespace HideAndSeek.UI
             RefreshQualityLabel();
         }
 
+        private void Update()
+        {
+            if (settingsPanel == null || !settingsPanel.activeSelf)
+                return;
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+                CloseSettings();
+        }
+
         private void OnDestroy()
         {
             if (openSettingsButton != null)
