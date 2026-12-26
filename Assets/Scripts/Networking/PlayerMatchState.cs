@@ -22,12 +22,14 @@ namespace HideAndSeek.Networking
         [Server]
         public void SetRole(PlayerMatchRole value, bool seekerReleased = true)
         {
+            bool wasHidden = isHidden;
             ReleaseOccupiedSpot();
             role = value;
             isCaught = false;
             isHidden = false;
             isEscaped = false;
             isSeekerReleased = seekerReleased;
+            if (wasHidden) RpcSetHiddenVisual(false);
         }
 
         [Server]
@@ -40,6 +42,7 @@ namespace HideAndSeek.Networking
         public void SetEscaped()
         {
             if (role != PlayerMatchRole.Hider || isCaught) return;
+            ReleaseOccupiedSpot();
             isEscaped = true;
             isHidden = false;
             RpcSetHiddenVisual(false);
