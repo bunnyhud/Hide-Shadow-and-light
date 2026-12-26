@@ -37,12 +37,11 @@ namespace HideAndSeek.Networking
 
         private void OnMapIndexChanged(int oldValue, int newValue)
         {
-            ApplyMap();
         }
 
         private void OnSeedChanged(int oldValue, int newValue)
         {
-            ApplyMap();
+            if (!isServer) ApplyMap();
         }
 
         private void ApplyMap()
