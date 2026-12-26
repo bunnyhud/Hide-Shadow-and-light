@@ -59,28 +59,31 @@ namespace HideAndSeek.Networking
             foreach (Collider hit in hits)
             {
                 if (hit == null) continue;
-                HideableSpot spot = hit.GetComponentInParent<HideableSpot>();
-                if (spot != null && !spot.IsOccupied)
+                if (matchState.Role == PlayerMatchRole.Hider)
                 {
-                    float distance = Vector3.Distance(transform.position, spot.transform.position);
-                    if (distance < nearestDistance)
+                    HideableSpot spot = hit.GetComponentInParent<HideableSpot>();
+                    if (spot != null && !spot.IsOccupied)
                     {
-                        nearestDistance = distance;
-                        nearestSpot = spot;
-                        nearestHider = null;
+                        float distance = Vector3.Distance(transform.position, spot.transform.position);
+                        if (distance < nearestDistance)
+                        {
+                            nearestDistance = distance;
+                            nearestSpot = spot;
+                        }
                     }
                 }
-
-                PlayerMatchState candidate = hit.GetComponentInParent<PlayerMatchState>();
-                if (candidate != null && candidate != matchState &&
-                    candidate.Role == PlayerMatchRole.Hider && !candidate.IsCaught)
+                else if (matchState.Role == PlayerMatchRole.Seeker)
                 {
-                    float distance = Vector3.Distance(transform.position, candidate.transform.position);
-                    if (distance < nearestDistance)
+                    PlayerMatchState candidate = hit.GetComponentInParent<PlayerMatchState>();
+                    if (candidate != null && candidate != matchState &&
+                        candidate.Role == PlayerMatchRole.Hider && !candidate.IsCaught)
                     {
-                        nearestDistance = distance;
-                        nearestHider = candidate;
-                        nearestSpot = null;
+                        float distance = Vector3.Distance(transform.position, candidate.transform.position);
+                        if (distance < nearestDistance)
+                        {
+                            nearestDistance = distance;
+                            nearestHider = candidate;
+                        }
                     }
                 }
             }
