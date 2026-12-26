@@ -17,9 +17,13 @@ REQUIRED_FILES = (
     "Assets/Scripts/Player/PlayerController.cs",
     "Assets/Scripts/Player/FlashlightController.cs",
     "Assets/Scripts/UI/LobbyUIController.cs",
+    "Assets/Scripts/UI/TouchStickUI.cs",
+    "Assets/Scripts/UI/TouchActionButton.cs",
+    "Assets/Scripts/UI/TouchHudBinder.cs",
     "Assets/Scripts/Map/MapGenerator.cs",
     "Assets/Scripts/Player/LocalPlayerCamera.cs",
     "Assets/Editor/StarterProjectGenerator.cs",
+    "Assets/Editor/LobbyUiGenerator.cs",
 )
 REQUIRED_PACKAGES = (
     "com.unity.inputsystem",
