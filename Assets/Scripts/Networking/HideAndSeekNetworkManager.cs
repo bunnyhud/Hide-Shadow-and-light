@@ -1,0 +1,147 @@
+using System;
+using Mirror;
+using UnityEngine;
+
+namespace HideAndSeek.Networking
+{
+    /// <summary>
+    /// Точка управления сетевой сессией. Транспорт (например, KCP) назначается
+    /// в Inspector через поле Transport базового NetworkManager.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class HideAndSeekNetworkManager : NetworkManager
+    {
+        public static HideAndSeekNetworkManager Instance { get; private set; }
+
+        [Header("Настройки комнаты")]
+        [SerializeField, Min(2)] private int roomPlayerLimit = 8;
+        [SerializeField] private string defaultAddress = "localhost";
+
+        public event Action<int> ServerPlayerCountChanged;
+        public event Action<NetworkConnectionToClient> ServerClientConnected;
+        public event Action<NetworkConnectionToClient> ServerClientDisconnected;
+        public event Action ClientConnected;
+        public event Action ClientDisconnected;
+
+        public int ConnectedPlayerCount => NetworkServer.connections.Count;
+
+        public override void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Debug.LogWarning("Обнаружен второй сетевой менеджер. Удаляю дубликат.", this);
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            maxConnections = Mathf.Clamp(roomPlayerLimit, 2, 8);
+            autoCreatePlayer = true;
+            base.Awake();
+        }
+
+        public override void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+
+            base.OnDestroy();
+        }
+
+        /// <summary>
+        /// Создаёт комнату и запускает хост: сервер и локальный клиент.
+        /// </summary>
+        public bool CreateRoom(int playerLimit = 8)
+        {
+            if (NetworkServer.active || NetworkClient.active)
+            {
+                Debug.LogWarning("Сетевая сессия уже запущена.", this);
+                return false;
+            }
+
+            maxConnections = Mathf.Clamp(playerLimit, 2, 8);
+            networkAddress = defaultAddress;
+            StartHost();
+            return true;
+        }
+
+        /// <summary>
+        /// Подключается к хосту по IP-адресу или имени узла.
+        /// </summary>
+        public bool JoinRoom(string address)
+        {
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                Debug.LogWarning("Для подключения необходимо указать IP-адрес.", this);
+                return false;
+            }
+
+            if (NetworkClient.active || NetworkServer.active)
+            {
+                Debug.LogWarning("Сначала завершите текущую сетевую сессию.", this);
+                return false;
+            }
+
+            networkAddress = address.Trim();
+            StartClient();
+            return true;
+        }
+
+        /// <summary>
+        /// Останавливает хост, сервер или клиент в зависимости от текущего режима.
+        /// </summary>
+        public void StopSession()
+        {
+            if (NetworkServer.active && NetworkClient.isConnected)
+            {
+                StopHost();
+                return;
+            }
+
+            if (NetworkServer.active)
+            {
+                StopServer();
+                return;
+            }
+
+            if (NetworkClient.active)
+            {
+                StopClient();
+            }
+        }
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            ServerPlayerCountChanged?.Invoke(ConnectedPlayerCount);
+        }
+
+        public override void OnServerConnect(NetworkConnectionToClient connection)
+        {
+            base.OnServerConnect(connection);
+            ServerClientConnected?.Invoke(connection);
+            ServerPlayerCountChanged?.Invoke(ConnectedPlayerCount);
+        }
+
+        public override void OnServerDisconnect(NetworkConnectionToClient connection)
+        {
+            base.OnServerDisconnect(connection);
+            ServerClientDisconnected?.Invoke(connection);
+            ServerPlayerCountChanged?.Invoke(ConnectedPlayerCount);
+        }
+
+        public override void OnClientConnect()
+        {
+            base.OnClientConnect();
+            ClientConnected?.Invoke();
+        }
+
+        public override void OnClientDisconnect()
+        {
+            base.OnClientDisconnect();
+            ClientDisconnected?.Invoke();
+        }
+    }
+}
