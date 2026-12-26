@@ -112,7 +112,7 @@ namespace HideAndSeek.Editor
             return asset;
         }
 
-        private static void CreatePlayerPrefab(
+        private static GameObject CreatePlayerPrefab(
             PlayerMovementConfig movementConfig,
             FlashlightConfig flashlightConfig,
             InputSettings inputSettings)
@@ -207,8 +207,9 @@ namespace HideAndSeek.Editor
             root.AddComponent<LobbyPlayerInfo>();
             root.AddComponent<LobbyChatMessage>();
 
-            PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabFile);
+            GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabFile);
             UnityEngine.Object.DestroyImmediate(root);
+            return savedPrefab;
         }
 
         private static Material CreateMaterialAsset(string fileName, Color color)
