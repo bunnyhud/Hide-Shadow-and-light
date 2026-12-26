@@ -38,7 +38,6 @@ namespace HideAndSeek.Networking
 
         private void OnMapIndexChanged(int oldValue, int newValue)
         {
-            if (!isServer && selectedSeed != 0) ApplyMap();
         }
 
         private void OnSeedChanged(int oldValue, int newValue)
