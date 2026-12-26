@@ -3,25 +3,26 @@ using UnityEngine;
 namespace HideAndSeek.Input
 {
     /// <summary>
-    /// Скрывает сенсорные игровые элементы, когда выбран режим клавиатуры и мыши.
-    /// Разместите компонент на корне сенсорного HUD.
+    /// Показывает или скрывает сенсорный HUD в зависимости от режима управления.
+    /// Сам компонент должен находиться вне targetRoot, чтобы не отключить себя.
     /// </summary>
     public sealed class TouchControlsVisibility : MonoBehaviour
     {
         [SerializeField] private InputSettings settings;
+        [SerializeField] private GameObject targetRoot;
 
         private void Update()
         {
-            if (settings == null)
+            if (settings == null || targetRoot == null)
             {
                 return;
             }
 
             bool shouldShow = settings.ControlMode == InputControlMode.Touch;
 
-            if (gameObject.activeSelf != shouldShow)
+            if (targetRoot.activeSelf != shouldShow)
             {
-                gameObject.SetActive(shouldShow);
+                targetRoot.SetActive(shouldShow);
             }
         }
     }
