@@ -257,6 +257,8 @@ namespace HideAndSeek.UI
 
         private void HandleRoomDiscovered(DiscoveredLanRoom room)
         {
+            if (NetworkClient.active || NetworkServer.active) return;
+
             if (addressInput != null && string.IsNullOrWhiteSpace(addressInput.text))
                 addressInput.text = room.Address;
 
