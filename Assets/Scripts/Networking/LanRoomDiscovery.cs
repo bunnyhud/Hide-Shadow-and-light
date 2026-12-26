@@ -195,8 +195,11 @@ namespace HideAndSeek.Networking
 
         private void SendRoomResponse(IPEndPoint remote)
         {
-            string roomName = PlayerPrefs.GetString("player_display_name", "Комната Прятки 3D");
-            roomName = roomName.Replace("|", " ").Replace("\n", " ");
+            string roomName = PlayerPrefs.GetString("lan_room_name", "Комната Прятки 3D");
+            roomName = string.IsNullOrWhiteSpace(roomName)
+                ? "Комната Прятки 3D"
+                : roomName.Trim();
+            roomName = roomName.Replace("|", " ").Replace("\r", " ").Replace("\n", " ");
             if (roomName.Length > 24) roomName = roomName.Substring(0, 24);
 
             int players = NetworkServer.connections.Count;
