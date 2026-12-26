@@ -38,6 +38,9 @@ namespace HideAndSeek.Player
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
+
+            if (keyboardInput != null)
+                keyboardInput.enabled = false;
         }
 
         public override void OnStartAuthority()
