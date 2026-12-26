@@ -1,4 +1,4 @@
-using System.Collections;
+using HideAndSeek.Core;
 using HideAndSeek.Networking;
 using Mirror;
 using TMPro;
@@ -83,7 +83,7 @@ namespace HideAndSeek.UI
             return $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
         }
 
-        private static string GetStateLabel(NetworkRoundState state, Core.RoundResult result)
+        private static string GetStateLabel(NetworkRoundState state, RoundResult result)
         {
             switch (state)
             {
