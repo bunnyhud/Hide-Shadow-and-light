@@ -166,6 +166,22 @@ namespace HideAndSeek.Networking
             {
                 PlayerMatchState player = identity.GetComponent<PlayerMatchState>();
                 if (player != null) player.SetRole(PlayerMatchRole.None);
+                LobbyPlayerInfo lobby = identity.GetComponent<LobbyPlayerInfo>();
+                if (lobby != null) lobby.ServerSetReady(false);
+            }
+            result = RoundResult.None;
+            timeRemaining = 0f;
+            state = NetworkRoundState.Waiting;
+        }
+
+        [Server]
+        public void ServerAbortRound()
+        {
+            CancelInvoke(nameof(ServerReleaseSeekers));
+            foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
+            {
+                PlayerMatchState player = identity.GetComponent<PlayerMatchState>();
+                if (player != null) player.SetRole(PlayerMatchRole.None);
             }
             result = RoundResult.None;
             timeRemaining = 0f;
