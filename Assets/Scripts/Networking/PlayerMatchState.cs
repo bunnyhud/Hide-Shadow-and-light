@@ -9,17 +9,38 @@ namespace HideAndSeek.Networking
         [SyncVar] private PlayerMatchRole role;
         [SyncVar] private bool isCaught;
         [SyncVar] private bool isHidden;
+        [SyncVar] private bool isEscaped;
+        [SyncVar] private bool isSeekerReleased = true;
 
         public PlayerMatchRole Role => role;
         public bool IsCaught => isCaught;
         public bool IsHidden => isHidden;
+        public bool IsEscaped => isEscaped;
+        public bool IsSeekerReleased => isSeekerReleased;
 
         [Server]
-        public void SetRole(PlayerMatchRole value)
+        public void SetRole(PlayerMatchRole value, bool seekerReleased = true)
         {
             role = value;
             isCaught = false;
             isHidden = false;
+            isEscaped = false;
+            isSeekerReleased = seekerReleased;
+        }
+
+        [Server]
+        public void ReleaseSeeker()
+        {
+            if (role == PlayerMatchRole.Seeker) isSeekerReleased = true;
+        }
+
+        [Server]
+        public void SetEscaped()
+        {
+            if (role != PlayerMatchRole.Hider || isCaught) return;
+            isEscaped = true;
+            isHidden = false;
+            RpcSetHiddenVisual(false);
         }
 
         [Server]
@@ -43,7 +64,7 @@ namespace HideAndSeek.Networking
         [Command]
         public void CmdTryCapture(uint targetNetId)
         {
-            if (role != PlayerMatchRole.Seeker || isCaught) return;
+            if (role != PlayerMatchRole.Seeker || isCaught || !isSeekerReleased) return;
             if (!NetworkServer.spawned.TryGetValue(targetNetId, out NetworkIdentity target)) return;
             PlayerMatchState targetState = target.GetComponent<PlayerMatchState>();
             if (targetState == null || targetState.role != PlayerMatchRole.Hider ||
