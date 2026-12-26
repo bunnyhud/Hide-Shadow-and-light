@@ -214,3 +214,6 @@ APK, если Unity-сборка завершится успешно, появи
 - Active Input Handling = Both, чтобы одновременно работали новый Input System и совместимость со старым UI/input кодом.
 
 После изменения Active Input Handling Unity может запросить перезапуск редактора. Эти значения задаются генератором при запуске в Unity Editor; структурный GitHub workflow сам Unity Player Settings не применяет.
+
+
+Для Android также принудительно включается INTERNET permission, необходимое сетевым сокетам Mirror/KCP и UDP LAN discovery.
