@@ -30,6 +30,7 @@ namespace HideAndSeek.UI
 
         private void HandleNoiseHeard(Vector3 position, float intensity)
         {
+            if (noiseText == null) return;
             noiseText.text = "ШУМ ПОБЛИЗОСТИ";
             noiseVisibleUntil = Time.time + 1.8f;
         }
@@ -44,37 +45,43 @@ namespace HideAndSeek.UI
             else
                 localPlayer = null;
 
-            if (Time.time > noiseVisibleUntil) noiseText.text = string.Empty;
+            if (noiseText != null && Time.time > noiseVisibleUntil)
+                noiseText.text = string.Empty;
 
             if (coordinator != null)
             {
-                timerText.text = FormatTime(coordinator.TimeRemaining);
-                statusText.text = GetStateLabel(coordinator.State, coordinator.Result);
+                if (timerText != null)
+                    timerText.text = FormatTime(coordinator.TimeRemaining);
+                if (statusText != null)
+                    statusText.text = GetStateLabel(coordinator.State, coordinator.Result);
             }
             else
             {
-                timerText.text = "--:--";
-                statusText.text = "Ожидание комнаты";
+                if (timerText != null) timerText.text = "--:--";
+                if (statusText != null) statusText.text = "Ожидание комнаты";
             }
 
             if (localPlayer == null)
             {
-                roleText.text = "РОЛЬ: —";
-                batteryText.text = "ФОНАРЬ: —";
+                if (roleText != null) roleText.text = "РОЛЬ: —";
+                if (batteryText != null) batteryText.text = "ФОНАРЬ: —";
                 return;
             }
 
             FlashlightController flashlight = localPlayer.GetComponent<FlashlightController>();
-            batteryText.text = flashlight != null
-                ? $"БАТАРЕЯ: {Mathf.RoundToInt(flashlight.BatteryNormalized * 100f)}%"
-                : "ФОНАРЬ: —";
+            if (batteryText != null)
+            {
+                batteryText.text = flashlight != null
+                    ? $"БАТАРЕЯ: {Mathf.RoundToInt(flashlight.BatteryNormalized * 100f)}%"
+                    : "ФОНАРЬ: —";
+            }
 
             string role = localPlayer.Role == PlayerMatchRole.Seeker
                 ? "ИСКАТЕЛЬ"
                 : localPlayer.Role == PlayerMatchRole.Hider ? "ПРЯЧУЩИЙСЯ" : "ОЖИДАНИЕ";
             if (localPlayer.IsCaught) role += " · ПОЙМАН";
             else if (localPlayer.IsHidden) role += " · В УКРЫТИИ";
-            roleText.text = "РОЛЬ: " + role;
+            if (roleText != null) roleText.text = "РОЛЬ: " + role;
         }
 
         private static string FormatTime(float seconds)
