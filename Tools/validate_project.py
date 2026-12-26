@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Проверяет базовую структуру Unity-проекта до запуска Unity Builder."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_FILES = (
+    "ProjectSettings/ProjectVersion.txt",
+    "Packages/manifest.json",
+    "Assets/Scripts/Core/GameManager.cs",
+    "Assets/Scripts/Networking/HideAndSeekNetworkManager.cs",
+    "Assets/Scripts/Player/PlayerController.cs",
+    "Assets/Scripts/Player/FlashlightController.cs",
+    "Assets/Scripts/UI/LobbyUIController.cs",
+    "Assets/Scripts/Map/MapGenerator.cs",
+)
+REQUIRED_PACKAGES = (
+    "com.unity.inputsystem",
+    "com.unity.render-pipelines.universal",
+    "com.mirrornetworking.mirror",
+    "com.unity.textmeshpro",
+)
+
+
+def main() -> int:
+    missing = [path for path in REQUIRED_FILES if not (ROOT / path).is_file()]
+    if missing:
+        print("ОШИБКА: отсутствуют обязательные файлы:")
+        for path in missing:
+            print(f"  - {path}")
+        return 1
+
+    try:
+        manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"ОШИБКА: не удалось прочитать Packages/manifest.json: {error}")
+        return 1
+
+    dependencies = manifest.get("dependencies")
+    if not isinstance(dependencies, dict):
+        print("ОШИБКА: в manifest.json отсутствует объект dependencies.")
+        return 1
+
+    missing_packages = [name for name in REQUIRED_PACKAGES if name not in dependencies]
+    if missing_packages:
+        print("ОШИБКА: отсутствуют обязательные пакеты:")
+        for name in missing_packages:
+            print(f"  - {name}")
+        return 1
+
+    version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
+    version_text = version_file.read_text(encoding="utf-8")
+    if "m_EditorVersion: 2022.3." not in version_text:
+        print("ОШИБКА: ожидается Unity 2022.3 LTS в ProjectVersion.txt.")
+        return 1
+
+    print("Проверка структуры пройдена.")
+    print(f"Проверено обязательных файлов: {len(REQUIRED_FILES)}")
+    print(f"Проверено обязательных пакетов: {len(REQUIRED_PACKAGES)}")
+    print("Примечание: это структурная проверка, она не заменяет компиляцию в Unity.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
