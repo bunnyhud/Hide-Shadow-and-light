@@ -94,6 +94,7 @@ namespace HideAndSeek.Editor
             root.AddComponent<PlayerMatchState>();
             root.AddComponent<MatchInteractionController>();
             root.AddComponent<NoisePingBroadcaster>();
+            root.AddComponent<NetworkFootstepAudio>();
 
             CharacterController characterController =
                 root.AddComponent<CharacterController>();
@@ -113,6 +114,7 @@ namespace HideAndSeek.Editor
             GameObject cameraObject = new GameObject("PlayerCamera");
             cameraObject.transform.SetParent(cameraPivot, false);
             Camera playerCamera = cameraObject.AddComponent<Camera>();
+            playerCamera.tag = "MainCamera";
             playerCamera.enabled = false;
             AudioListener audioListener = cameraObject.AddComponent<AudioListener>();
             audioListener.enabled = false;
