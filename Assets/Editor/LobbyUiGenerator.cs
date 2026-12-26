@@ -398,9 +398,7 @@ namespace HideAndSeek.Editor
                 "EventSystem",
                 typeof(EventSystem),
                 typeof(InputSystemUIInputModule));
-            InputSystemUIInputModule inputModule =
-                eventSystemObject.GetComponent<InputSystemUIInputModule>();
-            inputModule.AssignDefaultActions();
+            eventSystemObject.GetComponent<InputSystemUIInputModule>();
         }
 
         private static TMP_InputField CreateInput(string name, Transform parent, string placeholder,
