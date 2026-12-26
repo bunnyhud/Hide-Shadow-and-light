@@ -81,6 +81,8 @@ namespace HideAndSeek.Editor
         {
             GameObject root = new GameObject("Player");
             root.AddComponent<NetworkIdentity>();
+            root.AddComponent<NetworkTransform>();
+            root.AddComponent<PlayerMatchState>();
 
             CharacterController characterController =
                 root.AddComponent<CharacterController>();
@@ -148,6 +150,7 @@ namespace HideAndSeek.Editor
             SetObjectReference(gameManager, "gameConfig", gameConfig);
             managers.AddComponent<MapGenerator>();
             SetObjectReference(managers.GetComponent<MapGenerator>(), "mapConfig", mapConfig);
+            managers.AddComponent<MatchRoundCoordinator>();
 
             GameObject networkObject = new GameObject("NetworkManager");
             HideAndSeekNetworkManager networkManager =
@@ -156,6 +159,8 @@ namespace HideAndSeek.Editor
             networkManager.autoCreatePlayer = true;
 
             AddDefaultTransport(networkObject, networkManager);
+
+            CreateSpawnAnchors();
 
             GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "TemporaryFloor";
@@ -179,6 +184,32 @@ namespace HideAndSeek.Editor
             {
                 new EditorBuildSettingsScene(SceneFile, true)
             };
+        }
+
+        private static void CreateSpawnAnchors()
+        {
+            for (int index = 0; index < 8; index++)
+            {
+                float angle = index * Mathf.PI * 0.25f;
+                Vector3 position = new Vector3(Mathf.Cos(angle) * 32f, 1f, Mathf.Sin(angle) * 32f);
+                CreateAnchor($"HiderSpawn_{index + 1}", MapAnchorType.PlayerStart, position);
+            }
+
+            CreateAnchor("SeekerSpawn_1", MapAnchorType.SeekerStart, new Vector3(0f, 1f, -42f));
+        }
+
+        private static void CreateAnchor(string objectName, MapAnchorType type, Vector3 position)
+        {
+            GameObject anchorObject = new GameObject(objectName);
+            anchorObject.transform.position = position;
+            MapAnchor anchor = anchorObject.AddComponent<MapAnchor>();
+            SerializedObject serialized = new SerializedObject(anchor);
+            SerializedProperty typeProperty = serialized.FindProperty("anchorType");
+            if (typeProperty != null)
+            {
+                typeProperty.enumValueIndex = (int)type;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         private static void AddDefaultTransport(
