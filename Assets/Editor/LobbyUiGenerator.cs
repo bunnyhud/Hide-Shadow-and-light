@@ -43,7 +43,10 @@ namespace HideAndSeek.Editor
             EnsureFolder("Assets/Prefabs", "Generated");
             LobbyPlayerRow rowPrefab = CreatePlayerRowPrefab();
             Canvas canvas = CreateCanvas();
-            CreateLobbyPanel(canvas.transform, rowPrefab);
+            GameObject lobbyPanel = CreateLobbyPanel(canvas.transform, rowPrefab);
+            CreateMatchHud(canvas.transform);
+            LobbyPanelVisibility lobbyVisibility = canvas.gameObject.AddComponent<LobbyPanelVisibility>();
+            SetReference(lobbyVisibility, "lobbyPanel", lobbyPanel);
             GameObject touchRoot = CreateTouchHud(canvas.transform);
             CreateSettingsPanel(canvas.transform, inputSettings);
             TouchHudBinder binder = canvas.gameObject.AddComponent<TouchHudBinder>();
@@ -119,10 +122,12 @@ namespace HideAndSeek.Editor
             Button leave = CreateButton("LeaveRoomButton", panel.transform, "ВЫЙТИ",
                 new Vector2(0.06f, 0.61f), new Vector2(0.27f, 0.68f));
             Button ready = CreateButton("ReadyButton", panel.transform, "ГОТОВ",
-                new Vector2(0.29f, 0.61f), new Vector2(0.48f, 0.68f));
+                new Vector2(0.27f, 0.61f), new Vector2(0.43f, 0.68f));
+            Button start = CreateButton("StartMatchButton", panel.transform, "НАЧАТЬ",
+                new Vector2(0.45f, 0.61f), new Vector2(0.63f, 0.68f));
 
             TMP_Text status = CreateText("ConnectionStatus", panel.transform, "Не подключено", 16,
-                new Vector2(0.52f, 0.61f), new Vector2(0.94f, 0.68f));
+                new Vector2(0.65f, 0.61f), new Vector2(0.94f, 0.68f));
             TMP_Text count = CreateText("PlayerCount", panel.transform, "Игроки: 0/8", 17,
                 new Vector2(0.06f, 0.54f), new Vector2(0.94f, 0.60f));
 
@@ -152,6 +157,7 @@ namespace HideAndSeek.Editor
             SetReference(controller, "joinRoomButton", join);
             SetReference(controller, "leaveRoomButton", leave);
             SetReference(controller, "readyButton", ready);
+            SetReference(controller, "startMatchButton", start);
             SetReference(controller, "playerListRoot", list.transform);
             SetReference(controller, "playerRowPrefab", rowPrefab);
             SetReference(controller, "playerCountText", count);
@@ -160,6 +166,29 @@ namespace HideAndSeek.Editor
             SetReference(controller, "sendChatButton", send);
             SetReference(controller, "chatHistoryText", chatHistory);
             return panel;
+        }
+
+        private static void CreateMatchHud(Transform parent)
+        {
+            GameObject hud = new GameObject("MatchHUD", typeof(RectTransform));
+            RectTransform rect = hud.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            TMP_Text role = CreateText("Role", hud.transform, "РОЛЬ: —", 20,
+                new Vector2(0.02f, 0.91f), new Vector2(0.38f, 0.99f));
+            TMP_Text timer = CreateText("Timer", hud.transform, "--:--", 28,
+                new Vector2(0.42f, 0.91f), new Vector2(0.58f, 0.99f));
+            TMP_Text status = CreateText("RoundStatus", hud.transform, "Ожидание игроков", 17,
+                new Vector2(0.62f, 0.91f), new Vector2(0.98f, 0.99f));
+
+            MatchHudPresenter presenter = hud.AddComponent<MatchHudPresenter>();
+            SetReference(presenter, "roleText", role);
+            SetReference(presenter, "timerText", timer);
+            SetReference(presenter, "statusText", status);
         }
 
         private static GameObject CreateTouchHud(Transform parent)
