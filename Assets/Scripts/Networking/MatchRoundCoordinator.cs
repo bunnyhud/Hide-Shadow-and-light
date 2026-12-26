@@ -28,6 +28,8 @@ namespace HideAndSeek.Networking
         [SyncVar(hook = nameof(OnTimerChanged))] private float timeRemaining;
         [SyncVar] private RoundResult result;
 
+        private RoundExit[] cachedRoundExits = Array.Empty<RoundExit>();
+
         public NetworkRoundState State => state;
         public float TimeRemaining => timeRemaining;
         public RoundResult Result => result;
@@ -91,6 +93,7 @@ namespace HideAndSeek.Networking
             NetworkMapController mapController = FindObjectOfType<NetworkMapController>();
             if (mapController != null) mapController.ServerChooseRandomMap();
 
+            cachedRoundExits = FindObjectsOfType<RoundExit>();
             Shuffle(players);
             int seekerCount = players.Count >= 7 ? 2 : 1;
             int seekerSpawnIndex = 0;
@@ -134,8 +137,7 @@ namespace HideAndSeek.Networking
         [Server]
         private void CheckHiderEscapes()
         {
-            RoundExit[] exits = FindObjectsOfType<RoundExit>();
-            if (exits.Length == 0) return;
+            if (cachedRoundExits == null || cachedRoundExits.Length == 0) return;
 
             foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
             {
@@ -143,7 +145,7 @@ namespace HideAndSeek.Networking
                 if (player == null || player.Role != PlayerMatchRole.Hider ||
                     player.IsCaught || player.IsEscaped) continue;
 
-                foreach (RoundExit exit in exits)
+                foreach (RoundExit exit in cachedRoundExits)
                 {
                     if (exit == null) continue;
                     if (Vector3.Distance(player.transform.position, exit.transform.position) >
@@ -189,6 +191,7 @@ namespace HideAndSeek.Networking
         {
             if (state != NetworkRoundState.Playing) return;
             result = roundResult;
+            cachedRoundExits = Array.Empty<RoundExit>();
             state = NetworkRoundState.Finished;
             CancelInvoke(nameof(ServerReleaseSeekers));
             RpcRoundFinished(roundResult);
@@ -212,6 +215,7 @@ namespace HideAndSeek.Networking
                 if (lobby != null) lobby.ServerSetReady(false);
             }
             result = RoundResult.None;
+            cachedRoundExits = Array.Empty<RoundExit>();
             timeRemaining = 0f;
             state = NetworkRoundState.Waiting;
         }
