@@ -276,13 +276,53 @@ namespace HideAndSeek.Editor
             }
 
             CreateAnchor("SeekerSpawn_1", MapAnchorType.SeekerStart, new Vector3(0f, 1f, -42f));
+
+            Vector3[] hidingPositions =
+            {
+                new Vector3(-18f, 1f, -12f),
+                new Vector3(21f, 1f, -8f),
+                new Vector3(-14f, 1f, 24f),
+                new Vector3(17f, 1f, 22f)
+            };
+
+            for (int index = 0; index < hidingPositions.Length; index++)
+                CreateHidingSpot($"HidingSpot_{index + 1}", hidingPositions[index]);
+
+            CreateExit(new Vector3(0f, 1f, 46f));
         }
 
         private static void CreateAnchor(string objectName, MapAnchorType type, Vector3 position)
         {
             GameObject anchorObject = new GameObject(objectName);
             anchorObject.transform.position = position;
-            MapAnchor anchor = anchorObject.AddComponent<MapAnchor>();
+            SetAnchorType(anchorObject.AddComponent<MapAnchor>(), type);
+        }
+
+        private static void CreateHidingSpot(string objectName, Vector3 position)
+        {
+            GameObject spot = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            spot.name = objectName;
+            spot.transform.position = position;
+            spot.transform.localScale = new Vector3(2.2f, 2.4f, 1.8f);
+            spot.AddComponent<NetworkIdentity>();
+            spot.AddComponent<HideableSpot>();
+            SetAnchorType(spot.AddComponent<MapAnchor>(), MapAnchorType.HidingSpot);
+        }
+
+        private static void CreateExit(Vector3 position)
+        {
+            GameObject exit = new GameObject("RoundExit");
+            exit.transform.position = position;
+            exit.AddComponent<NetworkIdentity>();
+            BoxCollider trigger = exit.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector3(5f, 3f, 5f);
+            exit.AddComponent<RoundExit>();
+            SetAnchorType(exit.AddComponent<MapAnchor>(), MapAnchorType.Exit);
+        }
+
+        private static void SetAnchorType(MapAnchor anchor, MapAnchorType type)
+        {
             SerializedObject serialized = new SerializedObject(anchor);
             SerializedProperty typeProperty = serialized.FindProperty("anchorType");
             if (typeProperty != null)
