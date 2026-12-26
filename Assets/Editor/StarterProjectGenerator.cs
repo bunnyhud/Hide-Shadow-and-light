@@ -41,6 +41,7 @@ namespace HideAndSeek.Editor
                 CreateAsset<FlashlightConfig>("FlashlightConfig.asset");
             InputSettings inputSettings = CreateAsset<InputSettings>("InputSettings.asset");
             MapConfig mapConfig = CreateAsset<MapConfig>("MapConfig.asset");
+            MapCatalog mapCatalog = CreateMapCatalog(mapConfig);
 
             GameObject playerPrefab = CreatePlayerPrefab(
                 movementConfig,
@@ -48,7 +49,7 @@ namespace HideAndSeek.Editor
                 inputSettings
             );
 
-            CreateMainScene(gameConfig, mapConfig, playerPrefab);
+            CreateMainScene(gameConfig, mapConfig, mapCatalog, playerPrefab);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -136,9 +137,73 @@ namespace HideAndSeek.Editor
             UnityEngine.Object.DestroyImmediate(root);
         }
 
+        private static MapCatalog CreateMapCatalog(MapConfig defaultConfig)
+        {
+            string[] names = { "Лес", "Заброшенный город", "Старая деревня", "Туманное болото", "Ночной лагерь" };
+            int[] seeds = { 12345, 28731, 49157, 63829, 81203 };
+            float[] scales = { 85f, 68f, 105f, 74f, 92f };
+            MapConfig[] maps = new MapConfig[names.Length];
+
+            for (int index = 0; index < names.Length; index++)
+            {
+                string fileName = $"Map_{index + 1}_{SanitizeFileName(names[index])}.asset";
+                MapConfig config = CreateAsset<MapConfig>(fileName);
+                SerializedObject serialized = new SerializedObject(config);
+                SetSerializedString(serialized, "mapDisplayName", names[index]);
+                SetSerializedInt(serialized, "mapId", index + 1);
+                SetSerializedInt(serialized, "seed", seeds[index]);
+                SetSerializedFloat(serialized, "noiseScale", scales[index]);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                maps[index] = config;
+            }
+
+            string catalogPath = ConfigPath + "/MapCatalog.asset";
+            MapCatalog catalog = AssetDatabase.LoadAssetAtPath<MapCatalog>(catalogPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<MapCatalog>();
+                AssetDatabase.CreateAsset(catalog, catalogPath);
+            }
+
+            SerializedObject catalogSerialized = new SerializedObject(catalog);
+            SerializedProperty mapsProperty = catalogSerialized.FindProperty("maps");
+            if (mapsProperty != null)
+            {
+                mapsProperty.arraySize = maps.Length;
+                for (int index = 0; index < maps.Length; index++)
+                    mapsProperty.GetArrayElementAtIndex(index).objectReferenceValue = maps[index];
+            }
+            catalogSerialized.ApplyModifiedPropertiesWithoutUndo();
+            return catalog;
+        }
+
+        private static string SanitizeFileName(string value)
+        {
+            return value.Replace(" ", "_").Replace("/", "_");
+        }
+
+        private static void SetSerializedString(SerializedObject serialized, string propertyName, string value)
+        {
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null) property.stringValue = value;
+        }
+
+        private static void SetSerializedInt(SerializedObject serialized, string propertyName, int value)
+        {
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null) property.intValue = value;
+        }
+
+        private static void SetSerializedFloat(SerializedObject serialized, string propertyName, float value)
+        {
+            SerializedProperty property = serialized.FindProperty(propertyName);
+            if (property != null) property.floatValue = value;
+        }
+
         private static void CreateMainScene(
             GameConfig gameConfig,
             MapConfig mapConfig,
+            MapCatalog mapCatalog,
             GameObject playerPrefab)
         {
             Scene scene = EditorSceneManager.NewScene(
@@ -152,6 +217,12 @@ namespace HideAndSeek.Editor
             managers.AddComponent<MapGenerator>();
             SetObjectReference(managers.GetComponent<MapGenerator>(), "mapConfig", mapConfig);
             managers.AddComponent<MatchRoundCoordinator>();
+
+            GameObject mapNetworkObject = new GameObject("NetworkMapController");
+            mapNetworkObject.AddComponent<NetworkIdentity>();
+            NetworkMapController networkMapController = mapNetworkObject.AddComponent<NetworkMapController>();
+            SetObjectReference(networkMapController, "catalog", mapCatalog);
+            SetObjectReference(networkMapController, "mapGenerator", managers.GetComponent<MapGenerator>());
 
             GameObject networkObject = new GameObject("NetworkManager");
             HideAndSeekNetworkManager networkManager =
