@@ -316,8 +316,11 @@ namespace HideAndSeek.Map
             {
                 if (anchor == null) continue;
                 Vector3 position = anchor.transform.position;
+                float anchorHeightOffset = anchor.AnchorType == MapAnchorType.HidingSpot
+                    ? 1.2f
+                    : 0.15f;
                 position.y = generatedTerrain.SampleHeight(position) +
-                             generatedTerrain.transform.position.y + 0.15f;
+                             generatedTerrain.transform.position.y + anchorHeightOffset;
                 anchor.transform.position = position;
             }
         }
