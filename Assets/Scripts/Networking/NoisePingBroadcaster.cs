@@ -43,6 +43,9 @@ namespace HideAndSeek.Networking
         [Command]
         private void CmdReportNoise(float intensity, Vector3 reportedPosition)
         {
+            PlayerMatchState player = GetComponent<PlayerMatchState>();
+            if (player == null || player.Role != PlayerMatchRole.Hider ||
+                player.IsCaught || player.IsEscaped) return;
             if (Time.time < nextServerNoiseTime) return;
             if (Vector3.Distance(transform.position, reportedPosition) > 2.5f) return;
 
