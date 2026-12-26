@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Mirror;
 using UnityEngine;
 
@@ -16,6 +17,12 @@ namespace HideAndSeek.Networking
         [Header("Настройки комнаты")]
         [SerializeField, Min(2)] private int roomPlayerLimit = 8;
         [SerializeField] private string defaultAddress = "localhost";
+        [SerializeField, Range(0, 10)] private int reconnectAttempts = 5;
+        [SerializeField, Min(1f)] private float reconnectDelaySeconds = 3f;
+
+        private string lastServerAddress;
+        private bool shouldReconnect;
+        private Coroutine reconnectRoutine;
 
         public event Action<int> ServerPlayerCountChanged;
         public event Action<NetworkConnectionToClient> ServerClientConnected;
@@ -61,6 +68,7 @@ namespace HideAndSeek.Networking
                 return false;
             }
 
+            shouldReconnect = false;
             maxConnections = Mathf.Clamp(playerLimit, 2, 8);
             networkAddress = defaultAddress;
             StartHost();
@@ -84,7 +92,9 @@ namespace HideAndSeek.Networking
                 return false;
             }
 
-            networkAddress = address.Trim();
+            lastServerAddress = address.Trim();
+            networkAddress = lastServerAddress;
+            shouldReconnect = true;
             StartClient();
             return true;
         }
@@ -94,6 +104,12 @@ namespace HideAndSeek.Networking
         /// </summary>
         public void StopSession()
         {
+            shouldReconnect = false;
+            if (reconnectRoutine != null)
+            {
+                StopCoroutine(reconnectRoutine);
+                reconnectRoutine = null;
+            }
             if (NetworkServer.active && NetworkClient.isConnected)
             {
                 StopHost();
@@ -158,6 +174,35 @@ namespace HideAndSeek.Networking
         {
             base.OnClientDisconnect();
             ClientDisconnected?.Invoke();
+
+            if (shouldReconnect && reconnectAttempts > 0 && reconnectRoutine == null)
+                reconnectRoutine = StartCoroutine(ReconnectClient());
+        }
+
+        private IEnumerator ReconnectClient()
+        {
+            for (int attempt = 1; attempt <= reconnectAttempts; attempt++)
+            {
+                if (!shouldReconnect) break;
+                yield return new WaitForSecondsRealtime(reconnectDelaySeconds);
+                if (!shouldReconnect) break;
+
+                networkAddress = lastServerAddress;
+                StartClient();
+
+                float waitedSeconds = 0f;
+                while (shouldReconnect && NetworkClient.active &&
+                       !NetworkClient.isConnected && waitedSeconds < 8f)
+                {
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    waitedSeconds += 0.5f;
+                }
+
+                if (NetworkClient.isConnected) break;
+                if (NetworkClient.active) StopClient();
+            }
+
+            reconnectRoutine = null;
         }
     }
 }
