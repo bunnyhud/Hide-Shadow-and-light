@@ -53,7 +53,8 @@ namespace HideAndSeek.Networking
         [ClientRpc]
         private void RpcReceiveNoise(uint sourceNetId, Vector3 position, float intensity)
         {
-            if (!NetworkClient.active || NetworkClient.localPlayer == null) return;
+            if (!NetworkClient.active || NetworkClient.localPlayer == null ||
+                NetworkClient.localPlayer.netId == sourceNetId) return;
             PlayerMatchState localState =
                 NetworkClient.localPlayer.GetComponent<PlayerMatchState>();
             if (localState == null || localState.Role != PlayerMatchRole.Seeker) return;
