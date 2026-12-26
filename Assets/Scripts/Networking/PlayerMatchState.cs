@@ -60,7 +60,7 @@ namespace HideAndSeek.Networking
         [Server]
         public void SetHidden(bool value)
         {
-            if (role != PlayerMatchRole.Hider || isCaught) return;
+            if (role != PlayerMatchRole.Hider || isCaught || isEscaped) return;
             isHidden = value;
         }
 
@@ -75,7 +75,9 @@ namespace HideAndSeek.Networking
         [Command]
         public void CmdTryCapture(uint targetNetId)
         {
-            if (role != PlayerMatchRole.Seeker || isCaught || !isSeekerReleased) return;
+            MatchRoundCoordinator coordinator = FindObjectOfType<MatchRoundCoordinator>();
+            if (coordinator == null || coordinator.State != NetworkRoundState.Playing ||
+                role != PlayerMatchRole.Seeker || isCaught || !isSeekerReleased) return;
             if (!NetworkServer.spawned.TryGetValue(targetNetId, out NetworkIdentity target)) return;
             PlayerMatchState targetState = target.GetComponent<PlayerMatchState>();
             if (targetState == null || targetState.role != PlayerMatchRole.Hider ||
@@ -84,14 +86,15 @@ namespace HideAndSeek.Networking
                 return;
 
             targetState.SetCaught(true);
-            MatchRoundCoordinator coordinator = FindObjectOfType<MatchRoundCoordinator>();
-            if (coordinator != null) coordinator.ServerCheckWinConditions();
+            coordinator.ServerCheckWinConditions();
         }
 
         [Command]
         public void CmdTryHide(uint spotNetId)
         {
-            if (role != PlayerMatchRole.Hider || isCaught || isHidden) return;
+            MatchRoundCoordinator coordinator = FindObjectOfType<MatchRoundCoordinator>();
+            if (coordinator == null || coordinator.State != NetworkRoundState.Playing ||
+                role != PlayerMatchRole.Hider || isCaught || isEscaped || isHidden) return;
             if (!NetworkServer.spawned.TryGetValue(spotNetId, out NetworkIdentity spotIdentity)) return;
             HideableSpot spot = spotIdentity.GetComponent<HideableSpot>();
             if (spot == null || Vector3.Distance(transform.position, spot.transform.position) > 2.4f)
