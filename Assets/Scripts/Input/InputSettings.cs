@@ -34,8 +34,8 @@ namespace HideAndSeek.Input
 
         public void SetControlMode(InputControlMode mode)
         {
-            controlMode = mode;
-            PlayerPrefs.SetInt(ControlModeKey, (int)mode);
+            controlMode = IsValidControlMode(mode) ? mode : InputControlMode.Touch;
+            PlayerPrefs.SetInt(ControlModeKey, (int)controlMode);
             PlayerPrefs.Save();
         }
 
@@ -62,14 +62,18 @@ namespace HideAndSeek.Input
 
         private void LoadPreferences()
         {
-            controlMode = (InputControlMode)PlayerPrefs.GetInt(
+            InputControlMode savedMode = (InputControlMode)PlayerPrefs.GetInt(
                 ControlModeKey,
                 (int)controlMode
             );
+            controlMode = IsValidControlMode(savedMode)
+                ? savedMode
+                : InputControlMode.Touch;
 
-            mouseSensitivity = PlayerPrefs.GetFloat(
-                MouseSensitivityKey,
-                mouseSensitivity
+            mouseSensitivity = Mathf.Clamp(
+                PlayerPrefs.GetFloat(MouseSensitivityKey, mouseSensitivity),
+                0.1f,
+                3f
             );
 
             invertMouseY = PlayerPrefs.GetInt(
@@ -81,6 +85,12 @@ namespace HideAndSeek.Input
                 CaptureCursorKey,
                 captureCursor ? 1 : 0
             ) == 1;
+        }
+
+        private static bool IsValidControlMode(InputControlMode mode)
+        {
+            return mode == InputControlMode.Touch ||
+                   mode == InputControlMode.KeyboardAndMouse;
         }
     }
 }
