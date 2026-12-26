@@ -85,7 +85,8 @@ namespace HideAndSeek.Networking
             {
                 PlayerMatchState matchState = players[index].GetComponent<PlayerMatchState>();
                 if (matchState == null) continue;
-                matchState.SetRole(index == 0 ? PlayerMatchRole.Seeker : PlayerMatchRole.Hider);
+                matchState.SetRole(index == 0 ? PlayerMatchRole.Seeker : PlayerMatchRole.Hider,
+                    index != 0);
                 MoveToRoleSpawn(players[index].transform, index == 0);
             }
 
@@ -98,6 +99,11 @@ namespace HideAndSeek.Networking
         private void ServerReleaseSeekers()
         {
             if (state != NetworkRoundState.Playing) return;
+            foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
+            {
+                PlayerMatchState player = identity.GetComponent<PlayerMatchState>();
+                if (player != null) player.ReleaseSeeker();
+            }
             RpcSeekersReleased();
         }
 
@@ -112,14 +118,17 @@ namespace HideAndSeek.Networking
         {
             if (state != NetworkRoundState.Playing) return;
             int hidersRemaining = 0;
+            int escapedHiders = 0;
             foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
             {
                 PlayerMatchState player = identity.GetComponent<PlayerMatchState>();
-                if (player != null && player.Role == PlayerMatchRole.Hider && !player.IsCaught)
-                    hidersRemaining++;
+                if (player == null || player.Role != PlayerMatchRole.Hider) continue;
+                if (player.IsEscaped) escapedHiders++;
+                else if (!player.IsCaught) hidersRemaining++;
             }
 
-            if (hidersRemaining == 0) ServerFinishRound(RoundResult.SeekersWon);
+            if (hidersRemaining == 0)
+                ServerFinishRound(escapedHiders > 0 ? RoundResult.HidersWon : RoundResult.SeekersWon);
         }
 
         [Server]
@@ -128,7 +137,7 @@ namespace HideAndSeek.Networking
             if (state != NetworkRoundState.Playing || hider == null) return;
             PlayerMatchState player = hider.GetComponent<PlayerMatchState>();
             if (player == null || player.Role != PlayerMatchRole.Hider || player.IsCaught) return;
-            player.SetCaught(true);
+            player.SetEscaped();
             ServerCheckWinConditions();
         }
 
