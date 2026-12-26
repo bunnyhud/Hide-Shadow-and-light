@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace HideAndSeek.Editor
@@ -393,7 +394,13 @@ namespace HideAndSeek.Editor
         private static void CreateEventSystem()
         {
             if (Object.FindObjectOfType<EventSystem>() != null) return;
-            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            GameObject eventSystemObject = new GameObject(
+                "EventSystem",
+                typeof(EventSystem),
+                typeof(InputSystemUIInputModule));
+            InputSystemUIInputModule inputModule =
+                eventSystemObject.GetComponent<InputSystemUIInputModule>();
+            inputModule.AssignDefaultActions();
         }
 
         private static TMP_InputField CreateInput(string name, Transform parent, string placeholder,
