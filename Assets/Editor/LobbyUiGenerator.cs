@@ -184,11 +184,14 @@ namespace HideAndSeek.Editor
                 new Vector2(0.42f, 0.91f), new Vector2(0.58f, 0.99f));
             TMP_Text status = CreateText("RoundStatus", hud.transform, "Ожидание игроков", 17,
                 new Vector2(0.62f, 0.91f), new Vector2(0.98f, 0.99f));
+            TMP_Text battery = CreateText("FlashlightBattery", hud.transform, "БАТАРЕЯ: —", 16,
+                new Vector2(0.02f, 0.84f), new Vector2(0.28f, 0.91f));
 
             MatchHudPresenter presenter = hud.AddComponent<MatchHudPresenter>();
             SetReference(presenter, "roleText", role);
             SetReference(presenter, "timerText", timer);
             SetReference(presenter, "statusText", status);
+            SetReference(presenter, "batteryText", battery);
         }
 
         private static GameObject CreateTouchHud(Transform parent)
