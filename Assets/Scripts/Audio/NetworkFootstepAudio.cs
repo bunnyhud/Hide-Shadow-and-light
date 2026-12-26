@@ -75,7 +75,6 @@ namespace HideAndSeek.Audio
                 return;
             if (footstepClip == null || audioSource == null) return;
 
-            transform.position = position;
             audioSource.volume = volume * Mathf.Lerp(0.55f, 1f, intensity);
             audioSource.pitch = UnityEngine.Random.Range(0.92f, 1.08f);
             audioSource.PlayOneShot(footstepClip);
