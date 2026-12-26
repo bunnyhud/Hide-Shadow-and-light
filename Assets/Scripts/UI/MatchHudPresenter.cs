@@ -10,6 +10,7 @@ namespace HideAndSeek.UI
         [SerializeField] private TMP_Text roleText;
         [SerializeField] private TMP_Text timerText;
         [SerializeField] private TMP_Text statusText;
+        [SerializeField] private TMP_Text batteryText;
 
         private MatchRoundCoordinator coordinator;
         private PlayerMatchState localPlayer;
@@ -38,8 +39,14 @@ namespace HideAndSeek.UI
             if (localPlayer == null)
             {
                 roleText.text = "РОЛЬ: —";
+                batteryText.text = "ФОНАРЬ: —";
                 return;
             }
+
+            FlashlightController flashlight = localPlayer.GetComponent<FlashlightController>();
+            batteryText.text = flashlight != null
+                ? $"БАТАРЕЯ: {Mathf.RoundToInt(flashlight.BatteryNormalized * 100f)}%"
+                : "ФОНАРЬ: —";
 
             string role = localPlayer.Role == PlayerMatchRole.Seeker
                 ? "ИСКАТЕЛЬ"
