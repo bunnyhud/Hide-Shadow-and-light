@@ -22,6 +22,12 @@ namespace HideAndSeek.UI
 
         public void Bind(TouchInputReader reader)
         {
+            if (inputReader != null && reader != inputReader)
+            {
+                if (actionType == ActionType.Run) inputReader.SetRunHeld(false);
+                if (actionType == ActionType.Crouch) inputReader.SetCrouchHeld(false);
+            }
+
             inputReader = reader;
         }
 
