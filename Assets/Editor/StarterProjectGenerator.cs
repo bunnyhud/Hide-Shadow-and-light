@@ -76,6 +76,7 @@ namespace HideAndSeek.Editor
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel34;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.forceInternetPermission = true;
             PlayerSettings.Android.bundleVersionCode = 1;
 
             PlayerSettings playerSettings = Resources
