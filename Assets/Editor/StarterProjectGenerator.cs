@@ -31,6 +31,7 @@ namespace HideAndSeek.Editor
         [MenuItem("Tools/Hide And Seek/Generate Starter Project")]
         public static void GenerateStarterProject()
         {
+            ConfigurePlayerSettings();
             EnsureFolder("Assets/ScriptableObjects", "Generated");
             EnsureFolder("Assets", "Prefabs");
             EnsureFolder("Assets", "Scenes");
@@ -60,6 +61,41 @@ namespace HideAndSeek.Editor
                 "Сетевой транспорт и параметры Android требуют дополнительной настройки.",
                 "Понятно"
             );
+        }
+
+        private static void ConfigurePlayerSettings()
+        {
+            PlayerSettings.companyName = "Bunnyhud";
+            PlayerSettings.productName = "Прятки 3D";
+            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.SetApplicationIdentifier(
+                BuildTargetGroup.Android,
+                "com.bunnyhud.hideandseek3d");
+
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel34;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.bundleVersionCode = 1;
+
+            PlayerSettings playerSettings = Resources
+                .FindObjectsOfTypeAll<PlayerSettings>()
+                .FirstOrDefault();
+
+            if (playerSettings == null) return;
+
+            SerializedObject serializedSettings = new SerializedObject(playerSettings);
+            SerializedProperty inputHandler =
+                serializedSettings.FindProperty("activeInputHandler");
+
+            if (inputHandler == null || inputHandler.intValue == 2) return;
+
+            inputHandler.intValue = 2;
+            serializedSettings.ApplyModifiedProperties();
+
+            Debug.Log(
+                "Для Android настроен Active Input Handling = Both. " +
+                "Unity может запросить перезапуск редактора для применения настройки.");
         }
 
         private static T CreateAsset<T>(string fileName) where T : ScriptableObject
