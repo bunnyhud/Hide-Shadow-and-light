@@ -81,13 +81,20 @@ namespace HideAndSeek.Networking
             if (mapController != null) mapController.ServerChooseRandomMap();
 
             Shuffle(players);
+            int seekerCount = players.Count >= 7 ? 2 : 1;
+            int seekerSpawnIndex = 0;
+            int hiderSpawnIndex = 0;
+
             for (int index = 0; index < players.Count; index++)
             {
+                bool isSeeker = index < seekerCount;
                 PlayerMatchState matchState = players[index].GetComponent<PlayerMatchState>();
                 if (matchState == null) continue;
-                matchState.SetRole(index == 0 ? PlayerMatchRole.Seeker : PlayerMatchRole.Hider,
-                    index != 0);
-                MoveToRoleSpawn(players[index].transform, index == 0);
+
+                matchState.SetRole(isSeeker ? PlayerMatchRole.Seeker : PlayerMatchRole.Hider,
+                    !isSeeker);
+                int spawnIndex = isSeeker ? seekerSpawnIndex++ : hiderSpawnIndex++;
+                MoveToRoleSpawn(players[index].transform, isSeeker, spawnIndex);
             }
 
             state = NetworkRoundState.Playing;
@@ -149,7 +156,6 @@ namespace HideAndSeek.Networking
             state = NetworkRoundState.Finished;
             CancelInvoke(nameof(ServerReleaseSeekers));
             RpcRoundFinished(roundResult);
-            RoundFinished?.Invoke(roundResult);
         }
 
         [ClientRpc]
@@ -199,7 +205,7 @@ namespace HideAndSeek.Networking
             return players;
         }
 
-        private void MoveToRoleSpawn(Transform player, bool seeker)
+        private void MoveToRoleSpawn(Transform player, bool seeker, int spawnIndex)
         {
             MapAnchorType desired = seeker ? MapAnchorType.SeekerStart : MapAnchorType.PlayerStart;
             MapAnchor[] anchors = FindObjectsOfType<MapAnchor>();
