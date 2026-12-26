@@ -1,3 +1,4 @@
+using System.Collections;
 using HideAndSeek.Networking;
 using Mirror;
 using TMPro;
@@ -11,9 +12,27 @@ namespace HideAndSeek.UI
         [SerializeField] private TMP_Text timerText;
         [SerializeField] private TMP_Text statusText;
         [SerializeField] private TMP_Text batteryText;
+        [SerializeField] private TMP_Text noiseText;
 
         private MatchRoundCoordinator coordinator;
         private PlayerMatchState localPlayer;
+        private float noiseVisibleUntil;
+
+        private void OnEnable()
+        {
+            NoisePingBroadcaster.NoiseHeard += HandleNoiseHeard;
+        }
+
+        private void OnDisable()
+        {
+            NoisePingBroadcaster.NoiseHeard -= HandleNoiseHeard;
+        }
+
+        private void HandleNoiseHeard(Vector3 position, float intensity)
+        {
+            noiseText.text = "ШУМ ПОБЛИЗОСТИ";
+            noiseVisibleUntil = Time.time + 1.8f;
+        }
 
         private void Update()
         {
@@ -24,6 +43,8 @@ namespace HideAndSeek.UI
                 localPlayer = NetworkClient.localPlayer.GetComponent<PlayerMatchState>();
             else
                 localPlayer = null;
+
+            if (Time.time > noiseVisibleUntil) noiseText.text = string.Empty;
 
             if (coordinator != null)
             {
