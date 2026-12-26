@@ -31,7 +31,7 @@ namespace HideAndSeek.Networking
         {
             if (catalog == null || catalog.Maps == null || catalog.Maps.Length == 0) return;
             int index = Random.Range(0, catalog.Maps.Length);
-            int seed = Random.Range(int.MinValue, int.MaxValue);
+            int seed = Random.Range(1, int.MaxValue);
             ServerChooseMap(index, seed);
         }
 
