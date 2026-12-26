@@ -53,6 +53,22 @@ namespace HideAndSeek.Networking
             RemoveExpiredRooms();
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (!isActiveAndEnabled) return;
+
+            if (paused)
+            {
+                CloseSocket();
+                ReleaseMulticastLock();
+                return;
+            }
+
+            AcquireMulticastLock();
+            OpenSocket();
+            nextBroadcastTime = 0f;
+        }
+
         private void OnDisable()
         {
             CloseSocket();
