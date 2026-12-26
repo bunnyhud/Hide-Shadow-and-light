@@ -8,7 +8,7 @@ namespace HideAndSeek.Networking
     {
         [SyncVar] private PlayerMatchRole role;
         [SyncVar] private bool isCaught;
-        [SyncVar] private bool isHidden;
+        [SyncVar(hook = nameof(OnHiddenChanged))] private bool isHidden;
         [SyncVar] private bool isEscaped;
         [SyncVar] private bool isSeekerReleased = true;
         private uint occupiedSpotNetId;
@@ -22,14 +22,12 @@ namespace HideAndSeek.Networking
         [Server]
         public void SetRole(PlayerMatchRole value, bool seekerReleased = true)
         {
-            bool wasHidden = isHidden;
             ReleaseOccupiedSpot();
             role = value;
             isCaught = false;
             isHidden = false;
             isEscaped = false;
             isSeekerReleased = seekerReleased;
-            if (wasHidden) RpcSetHiddenVisual(false);
         }
 
         [Server]
@@ -45,7 +43,6 @@ namespace HideAndSeek.Networking
             ReleaseOccupiedSpot();
             isEscaped = true;
             isHidden = false;
-            RpcSetHiddenVisual(false);
         }
 
         [Server]
@@ -56,7 +53,6 @@ namespace HideAndSeek.Networking
             {
                 ReleaseOccupiedSpot();
                 isHidden = false;
-                RpcSetHiddenVisual(false);
             }
         }
 
@@ -95,7 +91,6 @@ namespace HideAndSeek.Networking
             {
                 isHidden = true;
                 occupiedSpotNetId = spotNetId;
-                RpcSetHiddenVisual(true);
             }
         }
 
@@ -109,7 +104,6 @@ namespace HideAndSeek.Networking
             if (spot != null) spot.ServerRelease(netIdentity);
             occupiedSpotNetId = 0;
             isHidden = false;
-            RpcSetHiddenVisual(false);
         }
 
         public override void OnStopServer()
@@ -130,11 +124,10 @@ namespace HideAndSeek.Networking
             occupiedSpotNetId = 0;
         }
 
-        [ClientRpc]
-        private void RpcSetHiddenVisual(bool hidden)
+        private void OnHiddenChanged(bool oldValue, bool newValue)
         {
             foreach (Renderer renderer in GetComponentsInChildren<Renderer>())
-                renderer.enabled = !hidden || isLocalPlayer;
+                renderer.enabled = !newValue || isLocalPlayer;
         }
     }
 }
