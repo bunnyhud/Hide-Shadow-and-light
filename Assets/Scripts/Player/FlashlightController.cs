@@ -46,6 +46,8 @@ namespace HideAndSeek.Player
             }
         }
 
+        private float batterySyncTimer;
+
         private void Start()
         {
             if (isServer && flashlightConfig != null)
@@ -64,19 +66,22 @@ namespace HideAndSeek.Player
                 return;
             }
 
+            batterySyncTimer += Time.deltaTime;
+            if (batterySyncTimer < 0.2f) return;
+
+            float elapsed = batterySyncTimer;
+            batterySyncTimer = 0f;
             float drainMultiplier = currentMode == FlashlightMode.Focused
                 ? flashlightConfig.FocusedDrainMultiplier
                 : flashlightConfig.WideDrainMultiplier;
 
             batterySeconds = Mathf.Max(
                 0f,
-                batterySeconds - Time.deltaTime * drainMultiplier
+                batterySeconds - elapsed * drainMultiplier
             );
 
             if (batterySeconds <= 0f)
-            {
                 currentMode = FlashlightMode.Off;
-            }
         }
 
         /// <summary>
