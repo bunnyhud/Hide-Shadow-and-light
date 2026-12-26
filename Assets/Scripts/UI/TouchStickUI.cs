@@ -19,6 +19,12 @@ namespace HideAndSeek.UI
 
         public void Bind(TouchInputReader reader)
         {
+            if (inputReader != null && reader != inputReader)
+            {
+                if (controlsLook) inputReader.SetLookInput(Vector2.zero);
+                else inputReader.SetMoveInput(Vector2.zero);
+            }
+
             inputReader = reader;
             if (inputReader == null) ResetStick();
         }
