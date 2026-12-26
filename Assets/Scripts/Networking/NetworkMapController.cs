@@ -1,3 +1,4 @@
+using HideAndSeek.Audio;
 using HideAndSeek.Map;
 using Mirror;
 using UnityEngine;
@@ -51,6 +52,8 @@ namespace HideAndSeek.Networking
             if (map == null) return;
             mapGenerator.SetMapConfig(map);
             mapGenerator.GenerateWithSeed(selectedSeed);
+            ProceduralAmbience ambience = FindObjectOfType<ProceduralAmbience>();
+            if (ambience != null) ambience.SetBiome(map.MapId);
         }
     }
 }
