@@ -60,3 +60,24 @@
 
 Зависимость Mirror: версия 96.6.4 из OpenUPM. Документация установки пакетов Unity: https://docs.unity.cn/Documentation/Manual/upm-ui-giturl.html
 
+## Контроллер игрока (FPS)
+
+Добавлена основа локального управления персонажем:
+
+- `PlayerController` использует `CharacterController`, обзор от первого лица, ходьбу, бег, приседание и гравитацию.
+- `TouchInputReader` принимает движение и обзор от экранных элементов управления, а также нажатия кнопок взаимодействия и фонарика.
+- `PlayerMovementConfig` хранит скорости, высоту приседания, чувствительность обзора и уровни шума.
+- Событие `NoiseProduced` периодически сообщает уровень шума и позицию персонажа; бег слышнее ходьбы, приседание тише.
+- Управление выполняется только локальным игроком с сетевым авторитетом Mirror.
+
+### Настройка Player Prefab в Unity
+
+1. Добавьте на prefab компоненты `NetworkIdentity` и `CharacterController`.
+2. Добавьте `PlayerController`, назначьте камеру в `cameraPivot`, а также InputSettings и PlayerMovementConfig.
+3. Добавьте `KeyboardMouseInputReader` и `TouchInputReader`, назначьте ссылки в PlayerController.
+4. В Mirror NetworkManager назначьте этот prefab как Player Prefab.
+5. Для передачи положения другим игрокам настройте на prefab подходящий Mirror NetworkTransform; в этой итерации синхронизация трансформа ещё не включена.
+6. Подключите экранный джойстик и сенсорные кнопки к публичным методам TouchInputReader через Unity Events или UI-адаптер.
+
+Внешняя клавиатура и мышь читаются через Unity Input System (WASD, Shift, Ctrl, E, F и мышь). Реальная работа USB OTG/Bluetooth зависит от того, распознаёт ли конкретное Android-устройство HID-периферию. Проверка на физическом устройстве ещё не выполнялась.
+
