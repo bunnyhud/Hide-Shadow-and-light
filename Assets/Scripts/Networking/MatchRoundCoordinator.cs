@@ -22,6 +22,7 @@ namespace HideAndSeek.Networking
         [SerializeField, Min(30f)] private float roundDuration = 300f;
         [SerializeField, Min(0f)] private float countdownDuration = 8f;
         [SerializeField, Min(1f)] private float seekerReleaseDelay = 12f;
+        [SerializeField, Min(1f)] private float exitInteractionRadius = 3.5f;
 
         [SyncVar(hook = nameof(OnStateChanged))] private NetworkRoundState state;
         [SyncVar(hook = nameof(OnTimerChanged))] private float timeRemaining;
@@ -70,6 +71,8 @@ namespace HideAndSeek.Networking
                 return;
             }
 
+            if (state != NetworkRoundState.Playing) return;
+            CheckHiderEscapes();
             if (state != NetworkRoundState.Playing) return;
             timeRemaining = Mathf.Max(0f, timeRemaining - Time.deltaTime);
             if (timeRemaining <= 0f) ServerFinishRound(RoundResult.HidersWon);
@@ -126,6 +129,31 @@ namespace HideAndSeek.Networking
         private void RpcSeekersReleased()
         {
             Debug.Log("Искатели вышли на поиски.");
+        }
+
+        [Server]
+        private void CheckHiderEscapes()
+        {
+            RoundExit[] exits = FindObjectsOfType<RoundExit>();
+            if (exits.Length == 0) return;
+
+            foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
+            {
+                PlayerMatchState player = identity.GetComponent<PlayerMatchState>();
+                if (player == null || player.Role != PlayerMatchRole.Hider ||
+                    player.IsCaught || player.IsEscaped) continue;
+
+                foreach (RoundExit exit in exits)
+                {
+                    if (exit == null) continue;
+                    if (Vector3.Distance(player.transform.position, exit.transform.position) >
+                        exitInteractionRadius) continue;
+
+                    ServerHiderEscaped(identity);
+                    if (state != NetworkRoundState.Playing) return;
+                    break;
+                }
+            }
         }
 
         [Server]
