@@ -8,6 +8,9 @@ on:
       - "Assets/**"
       - "Packages/**"
       - "ProjectSettings/**"
+      - "Tools/**"
+      - "Docs/**"
+      - "README.md"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 
@@ -32,11 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f ProjectSettings/ProjectVersion.txt
-          test -f Packages/manifest.json
-          test -d Assets/Scripts
-          python3 -m json.tool Packages/manifest.json >/dev/null
-          echo "Unity project structure and package manifest look valid."
+          python3 Tools/validate_project.py
 
   build-android:
     name: Build Android APK
