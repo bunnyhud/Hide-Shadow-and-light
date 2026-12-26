@@ -17,9 +17,12 @@ namespace HideAndSeek.Map
         [SerializeField] private Transform generatedObjectsRoot;
         [SerializeField] private bool generateOnStart;
         [SerializeField] private bool createTerrain = true;
+        [SerializeField, Range(0, 180)] private int decorationCount = 90;
 
         private Terrain generatedTerrain;
         private readonly List<GameObject> spawnedObjects = new List<GameObject>();
+        private readonly List<UnityEngine.Object> runtimeAssets = new List<UnityEngine.Object>();
+        private GameObject decorationRoot;
 
         public Terrain GeneratedTerrain => generatedTerrain;
 
@@ -55,10 +58,12 @@ namespace HideAndSeek.Map
             if (createTerrain)
             {
                 GenerateTerrain();
+                ApplyBiomeSurface();
                 AlignAnchorsToTerrain();
             }
 
             SpawnAnchorObjects();
+            GenerateBiomeDecorations(CurrentSeed);
         }
 
         /// <summary>
@@ -94,10 +99,207 @@ namespace HideAndSeek.Map
             if (createTerrain)
             {
                 GenerateTerrain(seed);
+                ApplyBiomeSurface();
                 AlignAnchorsToTerrain();
             }
 
             SpawnAnchorObjects(seed);
+            GenerateBiomeDecorations(seed);
+        }
+
+        private void ApplyBiomeSurface()
+        {
+            if (generatedTerrain == null || mapConfig == null) return;
+
+            Color baseColor = GetBiomeColor(mapConfig.MapId);
+            Texture2D texture = new Texture2D(32, 32, TextureFormat.RGBA32, false)
+            {
+                name = $"BiomeTexture_{mapConfig.MapId}",
+                wrapMode = TextureWrapMode.Repeat
+            };
+
+            Color[] pixels = new Color[32 * 32];
+            System.Random random = new System.Random(mapConfig.MapId * 7919 + CurrentSeed);
+            for (int index = 0; index < pixels.Length; index++)
+            {
+                float variation = 0.88f + (float)random.NextDouble() * 0.24f;
+                pixels[index] = baseColor * variation;
+            }
+            texture.SetPixels(pixels);
+            texture.Apply();
+            runtimeAssets.Add(texture);
+
+            TerrainLayer layer = new TerrainLayer
+            {
+                diffuseTexture = texture,
+                tileSize = new Vector2(24f, 24f)
+            };
+            runtimeAssets.Add(layer);
+            generatedTerrain.terrainData.terrainLayers = new[] { layer };
+        }
+
+        private static Color GetBiomeColor(int mapId)
+        {
+            switch (mapId)
+            {
+                case 2: return new Color(0.34f, 0.36f, 0.35f);
+                case 3: return new Color(0.43f, 0.39f, 0.27f);
+                case 4: return new Color(0.28f, 0.31f, 0.20f);
+                case 5: return new Color(0.22f, 0.29f, 0.20f);
+                default: return new Color(0.19f, 0.29f, 0.17f);
+            }
+        }
+
+        private void GenerateBiomeDecorations(int seed)
+        {
+            if (generatedTerrain == null || decorationCount <= 0) return;
+
+            if (decorationRoot != null) Destroy(decorationRoot);
+            decorationRoot = new GameObject($"BiomeDecorations_{mapConfig.MapId}");
+            if (generatedObjectsRoot != null)
+                decorationRoot.transform.SetParent(generatedObjectsRoot, true);
+
+            Material trunkMaterial = CreateRuntimeMaterial(new Color(0.22f, 0.15f, 0.10f));
+            Material foliageMaterial = CreateRuntimeMaterial(GetFoliageColor(mapConfig.MapId));
+            Material structureMaterial = CreateRuntimeMaterial(GetStructureColor(mapConfig.MapId));
+
+            System.Random random = new System.Random(seed ^ 0x5f3759df);
+            MapAnchor[] anchors = FindObjectsOfType<MapAnchor>(true);
+            int placed = 0;
+            int attempts = 0;
+            Vector3 terrainSize = mapConfig.TerrainSize;
+
+            while (placed < decorationCount && attempts < decorationCount * 5)
+            {
+                attempts++;
+                float x = (float)random.NextDouble() * terrainSize.x;
+                float z = (float)random.NextDouble() * terrainSize.z;
+                Vector3 position = new Vector3(x, 0f, z);
+                bool tooCloseToAnchor = false;
+
+                foreach (MapAnchor anchor in anchors)
+                {
+                    if (anchor != null && Vector2.Distance(
+                        new Vector2(x, z),
+                        new Vector2(anchor.transform.position.x, anchor.transform.position.z)) < 13f)
+                    {
+                        tooCloseToAnchor = true;
+                        break;
+                    }
+                }
+                if (tooCloseToAnchor) continue;
+
+                position.y = generatedTerrain.SampleHeight(position) +
+                             generatedTerrain.transform.position.y;
+                CreateBiomeProp(position, random, trunkMaterial, foliageMaterial, structureMaterial);
+                placed++;
+            }
+        }
+
+        private Material CreateRuntimeMaterial(Color color)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null) return null;
+
+            Material material = new Material(shader)
+            {
+                color = color
+            };
+            runtimeAssets.Add(material);
+            return material;
+        }
+
+        private static Color GetFoliageColor(int mapId)
+        {
+            switch (mapId)
+            {
+                case 4: return new Color(0.20f, 0.24f, 0.14f);
+                case 5: return new Color(0.12f, 0.23f, 0.16f);
+                default: return new Color(0.12f, 0.28f, 0.13f);
+            }
+        }
+
+        private static Color GetStructureColor(int mapId)
+        {
+            switch (mapId)
+            {
+                case 2: return new Color(0.31f, 0.33f, 0.34f);
+                case 3: return new Color(0.57f, 0.43f, 0.28f);
+                case 5: return new Color(0.48f, 0.35f, 0.22f);
+                default: return new Color(0.28f, 0.26f, 0.20f);
+            }
+        }
+
+        private void CreateBiomeProp(
+            Vector3 position,
+            System.Random random,
+            Material trunkMaterial,
+            Material foliageMaterial,
+            Material structureMaterial)
+        {
+            int mapId = mapConfig.MapId;
+            if (mapId == 2)
+            {
+                GameObject ruin = CreatePrimitive(PrimitiveType.Cube, "RuinedStructure", position,
+                    new Vector3(3f + (float)random.NextDouble() * 5f,
+                        2f + (float)random.NextDouble() * 5f,
+                        3f + (float)random.NextDouble() * 5f),
+                    structureMaterial);
+                ruin.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
+                return;
+            }
+
+            if (mapId == 3 || mapId == 5)
+            {
+                GameObject shelter = CreatePrimitive(PrimitiveType.Cube, "AbandonedShelter",
+                    position + Vector3.up * 1.1f,
+                    new Vector3(3.2f, 2.2f, 3.6f), structureMaterial);
+                shelter.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
+                GameObject roof = CreatePrimitive(PrimitiveType.Cube, "ShelterRoof",
+                    shelter.transform.position + Vector3.up * 1.25f,
+                    new Vector3(3.8f, 0.35f, 4.1f), trunkMaterial);
+                roof.transform.rotation = shelter.transform.rotation * Quaternion.Euler(0f, 0f, 8f);
+                return;
+            }
+
+            float height = 4f + (float)random.NextDouble() * 5f;
+            CreatePrimitive(PrimitiveType.Cylinder, "TreeTrunk",
+                position + Vector3.up * (height * 0.5f),
+                new Vector3(0.45f, height * 0.5f, 0.45f), trunkMaterial);
+
+            if (mapId != 4)
+            {
+                CreatePrimitive(PrimitiveType.Sphere, "TreeCanopy",
+                    position + Vector3.up * (height + 0.4f),
+                    new Vector3(3.2f, 3.8f, 3.2f), foliageMaterial);
+            }
+            else
+            {
+                CreatePrimitive(PrimitiveType.Sphere, "SwampRock",
+                    position + Vector3.up * 0.45f,
+                    new Vector3(1.5f, 0.8f, 1.2f), structureMaterial);
+            }
+        }
+
+        private GameObject CreatePrimitive(
+            PrimitiveType type,
+            string objectName,
+            Vector3 position,
+            Vector3 scale,
+            Material material)
+        {
+            GameObject instance = GameObject.CreatePrimitive(type);
+            instance.name = objectName;
+            instance.transform.SetParent(decorationRoot.transform, true);
+            instance.transform.position = position;
+            instance.transform.localScale = scale;
+            if (material != null)
+                instance.GetComponent<Renderer>().sharedMaterial = material;
+
+            Collider collider = instance.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            return instance;
         }
 
         private void AlignAnchorsToTerrain()
@@ -241,6 +443,18 @@ namespace HideAndSeek.Map
 
         private void ClearGeneratedContent()
         {
+            if (decorationRoot != null)
+            {
+                Destroy(decorationRoot);
+                decorationRoot = null;
+            }
+
+            foreach (UnityEngine.Object runtimeAsset in runtimeAssets)
+            {
+                if (runtimeAsset != null) Destroy(runtimeAsset);
+            }
+            runtimeAssets.Clear();
+
             if (generatedTerrain != null)
             {
                 TerrainData terrainData = generatedTerrain.terrainData;
