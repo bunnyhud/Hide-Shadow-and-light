@@ -97,7 +97,8 @@ namespace HideAndSeek.Networking
         [Command]
         public void CmdLeaveHideSpot(uint spotNetId)
         {
-            if (!isHidden || !NetworkServer.spawned.TryGetValue(spotNetId, out NetworkIdentity spotIdentity))
+            if (!isHidden || spotNetId == 0 || spotNetId != occupiedSpotNetId ||
+                !NetworkServer.spawned.TryGetValue(spotNetId, out NetworkIdentity spotIdentity))
                 return;
 
             HideableSpot spot = spotIdentity.GetComponent<HideableSpot>();
