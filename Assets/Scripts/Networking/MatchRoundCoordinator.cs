@@ -229,19 +229,27 @@ namespace HideAndSeek.Networking
         {
             MapAnchorType desired = seeker ? MapAnchorType.SeekerStart : MapAnchorType.PlayerStart;
             MapAnchor[] anchors = FindObjectsOfType<MapAnchor>();
+            Array.Sort(anchors, (left, right) => string.CompareOrdinal(left.name, right.name));
+
+            List<MapAnchor> spawnAnchors = new List<MapAnchor>();
             foreach (MapAnchor anchor in anchors)
             {
-                if (anchor.AnchorType != desired) continue;
-                CharacterController controller = player.GetComponent<CharacterController>();
-                if (controller != null) controller.enabled = false;
-                Vector3 spawnPosition = anchor.transform.position;
-                Terrain terrain = Terrain.activeTerrain;
-                if (terrain != null)
-                    spawnPosition.y = terrain.SampleHeight(spawnPosition) + terrain.transform.position.y + 1.05f;
-                player.SetPositionAndRotation(spawnPosition, anchor.transform.rotation);
-                if (controller != null) controller.enabled = true;
-                return;
+                if (anchor != null && anchor.AnchorType == desired)
+                    spawnAnchors.Add(anchor);
             }
+
+            if (spawnAnchors.Count == 0) return;
+
+            MapAnchor selectedAnchor = spawnAnchors[spawnIndex % spawnAnchors.Count];
+            CharacterController controller = player.GetComponent<CharacterController>();
+            Vector3 spawnPosition = selectedAnchor.transform.position;
+            Terrain terrain = Terrain.activeTerrain;
+            if (terrain != null)
+                spawnPosition.y = terrain.SampleHeight(spawnPosition) + terrain.transform.position.y + 1.05f;
+
+            if (controller != null) controller.enabled = false;
+            player.SetPositionAndRotation(spawnPosition, selectedAnchor.transform.rotation);
+            if (controller != null) controller.enabled = true;
         }
 
         private static void Shuffle(List<NetworkIdentity> players)
