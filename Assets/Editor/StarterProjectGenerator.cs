@@ -90,6 +90,7 @@ namespace HideAndSeek.Editor
 
             KeyboardMouseInputReader keyboardInput =
                 root.AddComponent<KeyboardMouseInputReader>();
+            SetObjectReference(keyboardInput, "settings", inputSettings);
             TouchInputReader touchInput = root.AddComponent<TouchInputReader>();
 
             Transform cameraPivot = new GameObject("CameraPivot").transform;
