@@ -92,6 +92,11 @@ def main() -> int:
             print(f"  - {permission}")
         return 1
 
+    lan_discovery = (ROOT / "Assets/Scripts/Networking/LanRoomDiscovery.cs").read_text(encoding="utf-8")
+    if "ClearDiscoveredRooms();" not in lan_discovery or "private void ClearDiscoveredRooms()" not in lan_discovery:
+        print("ОШИБКА: LAN discovery должен очищать устаревшие комнаты при паузе приложения.")
+        return 1
+
     version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
     version_text = version_file.read_text(encoding="utf-8")
     if "m_EditorVersion: 2022.3." not in version_text:
