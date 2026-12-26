@@ -20,6 +20,11 @@ namespace HideAndSeek.UI
         [SerializeField] private TouchInputReader inputReader;
         [SerializeField] private ActionType actionType;
 
+        public void Bind(TouchInputReader reader)
+        {
+            inputReader = reader;
+        }
+
         public void OnPointerDown(PointerEventData eventData)
         {
             if (inputReader == null) return;
