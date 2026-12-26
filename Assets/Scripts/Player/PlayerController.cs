@@ -31,6 +31,7 @@ namespace HideAndSeek.Player
         private float verticalVelocity;
         private float cameraPitch;
         private float currentHeight;
+        private float noiseEmissionTimer;
         private bool hasAuthorityStarted;
 
         private void Awake()
@@ -43,6 +44,11 @@ namespace HideAndSeek.Player
             base.OnStartAuthority();
             hasAuthorityStarted = true;
             currentHeight = characterController.height;
+
+            if (keyboardInput != null)
+            {
+                keyboardInput.enabled = true;
+            }
         }
 
         public override void OnStopAuthority()
@@ -167,6 +173,7 @@ namespace HideAndSeek.Player
             if (moveInput.sqrMagnitude <= 0.01f)
             {
                 CurrentNoise = 0f;
+                noiseEmissionTimer = 0f;
                 return;
             }
 
@@ -174,6 +181,14 @@ namespace HideAndSeek.Player
                 ? movementConfig.CrouchNoise
                 : IsRunning ? movementConfig.RunNoise : movementConfig.WalkNoise;
 
+            noiseEmissionTimer -= Time.deltaTime;
+
+            if (noiseEmissionTimer > 0f)
+            {
+                return;
+            }
+
+            noiseEmissionTimer = IsRunning ? 0.22f : IsCrouching ? 0.65f : 0.38f;
             NoiseProduced?.Invoke(CurrentNoise, transform.position);
         }
 
