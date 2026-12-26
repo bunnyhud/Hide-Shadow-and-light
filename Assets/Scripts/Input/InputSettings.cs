@@ -4,6 +4,7 @@ namespace HideAndSeek.Input
 {
     /// <summary>
     /// Настройки управления, доступные из инспектора и меню настроек.
+    /// Выбранный режим сохраняется локально на устройстве.
     /// </summary>
     [CreateAssetMenu(
         fileName = "InputSettings",
@@ -11,6 +12,11 @@ namespace HideAndSeek.Input
     )]
     public sealed class InputSettings : ScriptableObject
     {
+        private const string ControlModeKey = "hide_and_seek.input_mode";
+        private const string MouseSensitivityKey = "hide_and_seek.mouse_sensitivity";
+        private const string InvertMouseYKey = "hide_and_seek.invert_mouse_y";
+        private const string CaptureCursorKey = "hide_and_seek.capture_cursor";
+
         [SerializeField] private InputControlMode controlMode = InputControlMode.Touch;
         [SerializeField, Min(0.01f)] private float mouseSensitivity = 1.0f;
         [SerializeField] private bool invertMouseY;
@@ -21,24 +27,60 @@ namespace HideAndSeek.Input
         public bool InvertMouseY => invertMouseY;
         public bool CaptureCursor => captureCursor;
 
+        private void OnEnable()
+        {
+            LoadPreferences();
+        }
+
         public void SetControlMode(InputControlMode mode)
         {
             controlMode = mode;
+            PlayerPrefs.SetInt(ControlModeKey, (int)mode);
+            PlayerPrefs.Save();
         }
 
         public void SetMouseSensitivity(float value)
         {
             mouseSensitivity = Mathf.Clamp(value, 0.01f, 10.0f);
+            PlayerPrefs.SetFloat(MouseSensitivityKey, mouseSensitivity);
+            PlayerPrefs.Save();
         }
 
         public void SetInvertMouseY(bool value)
         {
             invertMouseY = value;
+            PlayerPrefs.SetInt(InvertMouseYKey, value ? 1 : 0);
+            PlayerPrefs.Save();
         }
 
         public void SetCaptureCursor(bool value)
         {
             captureCursor = value;
+            PlayerPrefs.SetInt(CaptureCursorKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        private void LoadPreferences()
+        {
+            controlMode = (InputControlMode)PlayerPrefs.GetInt(
+                ControlModeKey,
+                (int)controlMode
+            );
+
+            mouseSensitivity = PlayerPrefs.GetFloat(
+                MouseSensitivityKey,
+                mouseSensitivity
+            );
+
+            invertMouseY = PlayerPrefs.GetInt(
+                InvertMouseYKey,
+                invertMouseY ? 1 : 0
+            ) == 1;
+
+            captureCursor = PlayerPrefs.GetInt(
+                CaptureCursorKey,
+                captureCursor ? 1 : 0
+            ) == 1;
         }
     }
 }
