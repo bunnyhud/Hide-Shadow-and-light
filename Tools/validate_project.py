@@ -14,6 +14,7 @@ REQUIRED_FILES = (
     "Packages/manifest.json",
     "Assets/Scripts/Core/GameManager.cs",
     "Assets/Scripts/Core/MobileRuntimeTuning.cs",
+    "Assets/Scripts/Audio/ProceduralAmbience.cs",
     "Assets/Scripts/Networking/HideAndSeekNetworkManager.cs",
     "Assets/Scripts/Networking/PlayerMatchRole.cs",
     "Assets/Scripts/Networking/PlayerMatchState.cs",
