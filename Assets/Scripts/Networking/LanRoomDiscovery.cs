@@ -24,6 +24,9 @@ namespace HideAndSeek.Networking
 
         private UdpClient udpClient;
         private float nextBroadcastTime;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private AndroidJavaObject multicastLock;
+#endif
 
         public static event Action<DiscoveredLanRoom> RoomDiscovered;
         public static event Action RoomsChanged;
@@ -32,6 +35,7 @@ namespace HideAndSeek.Networking
 
         private void OnEnable()
         {
+            AcquireMulticastLock();
             OpenSocket();
         }
 
@@ -52,11 +56,67 @@ namespace HideAndSeek.Networking
         private void OnDisable()
         {
             CloseSocket();
+            ReleaseMulticastLock();
         }
 
         private void OnDestroy()
         {
             CloseSocket();
+            ReleaseMulticastLock();
+        }
+
+        private void AcquireMulticastLock()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (multicastLock != null) return;
+
+            try
+            {
+                using (AndroidJavaClass unityPlayer =
+                    new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (AndroidJavaObject activity =
+                    unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (AndroidJavaObject wifiManager =
+                    activity.Call<AndroidJavaObject>("getSystemService", "wifi"))
+                {
+                    multicastLock = wifiManager.Call<AndroidJavaObject>(
+                        "createMulticastLock", "HideAndSeekLanDiscovery");
+                    multicastLock.Call("setReferenceCounted", false);
+                    multicastLock.Call("acquire");
+                }
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    "Не удалось включить приём LAN broadcast на Android: " + exception.Message,
+                    this);
+                ReleaseMulticastLock();
+            }
+#endif
+        }
+
+        private void ReleaseMulticastLock()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (multicastLock == null) return;
+
+            try
+            {
+                if (multicastLock.Call<bool>("isHeld"))
+                    multicastLock.Call("release");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning(
+                    "Не удалось освободить Android MulticastLock: " + exception.Message,
+                    this);
+            }
+            finally
+            {
+                multicastLock.Dispose();
+                multicastLock = null;
+            }
+#endif
         }
 
         private void OpenSocket()
