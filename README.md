@@ -186,3 +186,16 @@
 ```bash
 python3 Tools/validate_project.py
 ```
+
+
+## Быстрый старт в Unity Editor
+
+1. Откройте репозиторий в Unity Hub с редактором Unity 2022.3 LTS.
+2. Дождитесь импорта пакетов и завершения компиляции.
+3. Запустите **Tools → Hide And Seek → Generate Starter Project**.
+4. Откройте созданную сцену `Assets/Scenes/Main.unity`.
+5. Проверьте Console и настройки NetworkManager перед запуском.
+
+Генератор создаёт базовые ScriptableObject-конфиги, Player Prefab и тестовую сцену. Это стартовый каркас, а не готовая игровая карта или законченный интерфейс.
+
+Подробные ограничения и ручные шаги описаны в [Docs/PROJECT_STATUS.md](Docs/PROJECT_STATUS.md).
