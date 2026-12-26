@@ -232,6 +232,7 @@ namespace HideAndSeek.Networking
                 if (lobby != null) lobby.ServerSetReady(false);
             }
             result = RoundResult.None;
+            cachedRoundExits = Array.Empty<RoundExit>();
             timeRemaining = 0f;
             state = NetworkRoundState.Waiting;
         }
