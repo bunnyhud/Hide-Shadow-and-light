@@ -55,6 +55,7 @@ namespace HideAndSeek.Map
             if (createTerrain)
             {
                 GenerateTerrain();
+                AlignAnchorsToTerrain();
             }
 
             SpawnAnchorObjects();
@@ -93,9 +94,24 @@ namespace HideAndSeek.Map
             if (createTerrain)
             {
                 GenerateTerrain(seed);
+                AlignAnchorsToTerrain();
             }
 
             SpawnAnchorObjects(seed);
+        }
+
+        private void AlignAnchorsToTerrain()
+        {
+            if (generatedTerrain == null) return;
+            MapAnchor[] anchors = FindObjectsOfType<MapAnchor>(true);
+            foreach (MapAnchor anchor in anchors)
+            {
+                if (anchor == null) continue;
+                Vector3 position = anchor.transform.position;
+                position.y = generatedTerrain.SampleHeight(position) +
+                             generatedTerrain.transform.position.y + 0.15f;
+                anchor.transform.position = position;
+            }
         }
 
         private void GenerateTerrain()
