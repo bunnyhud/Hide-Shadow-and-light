@@ -1,5 +1,6 @@
 using System;
 using HideAndSeek.Input;
+using HideAndSeek.Networking;
 using Mirror;
 using UnityEngine;
 
@@ -80,6 +81,13 @@ namespace HideAndSeek.Player
                 out bool runHeld, out bool crouchHeld);
 
             ApplyLook(look);
+            PlayerMatchState matchState = GetComponent<PlayerMatchState>();
+            if (matchState != null && matchState.Role == PlayerMatchRole.Seeker &&
+                !matchState.IsSeekerReleased)
+            {
+                ApplyMovement(Vector2.zero, false, false);
+                return;
+            }
             ApplyMovement(move, runHeld, crouchHeld);
             HandleActions();
         }
