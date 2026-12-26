@@ -77,6 +77,9 @@ namespace HideAndSeek.Networking
                 return;
             }
 
+            NetworkMapController mapController = FindObjectOfType<NetworkMapController>();
+            if (mapController != null) mapController.ServerChooseRandomMap();
+
             Shuffle(players);
             for (int index = 0; index < players.Count; index++)
             {
