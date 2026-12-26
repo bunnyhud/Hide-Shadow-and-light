@@ -136,6 +136,13 @@ namespace HideAndSeek.UI
                 return;
             }
 
+            if (coordinator.State == NetworkRoundState.Finished)
+            {
+                coordinator.ServerResetRound();
+                SetStatus("Лобби восстановлено. Игрокам нужно снова нажать «Готов».");
+                return;
+            }
+
             SetStatus(coordinator.ServerBeginCountdown()
                 ? "Проверка готовности завершена"
                 : "Нужно минимум 2 игрока и готовность каждого");
