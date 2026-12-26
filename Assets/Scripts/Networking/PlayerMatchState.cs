@@ -22,6 +22,7 @@ namespace HideAndSeek.Networking
         [Server]
         public void SetRole(PlayerMatchRole value, bool seekerReleased = true)
         {
+            ReleaseOccupiedSpot();
             role = value;
             isCaught = false;
             isHidden = false;
