@@ -83,6 +83,7 @@ namespace HideAndSeek.Editor
             root.AddComponent<NetworkIdentity>();
             root.AddComponent<NetworkTransform>();
             root.AddComponent<PlayerMatchState>();
+            root.AddComponent<MatchInteractionController>();
 
             CharacterController characterController =
                 root.AddComponent<CharacterController>();
