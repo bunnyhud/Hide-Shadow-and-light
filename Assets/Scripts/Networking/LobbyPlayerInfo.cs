@@ -59,6 +59,12 @@ namespace HideAndSeek.Networking
         [Command]
         public void CmdSetReady(bool ready)
         {
+            MatchRoundCoordinator coordinator = FindObjectOfType<MatchRoundCoordinator>();
+            if (coordinator != null &&
+                (coordinator.State == NetworkRoundState.Playing ||
+                 coordinator.State == NetworkRoundState.Finished))
+                return;
+
             isReady = ready;
         }
 
