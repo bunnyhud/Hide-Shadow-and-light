@@ -174,13 +174,16 @@ namespace HideAndSeek.Map
                 attempts++;
                 float x = (float)random.NextDouble() * terrainSize.x;
                 float z = (float)random.NextDouble() * terrainSize.z;
-                Vector3 position = new Vector3(x, 0f, z);
+                Vector3 position = new Vector3(
+                    generatedTerrain.transform.position.x + x,
+                    0f,
+                    generatedTerrain.transform.position.z + z);
                 bool tooCloseToAnchor = false;
 
                 foreach (MapAnchor anchor in anchors)
                 {
                     if (anchor != null && Vector2.Distance(
-                        new Vector2(x, z),
+                        new Vector2(position.x, position.z),
                         new Vector2(anchor.transform.position.x, anchor.transform.position.z)) < 13f)
                     {
                         tooCloseToAnchor = true;
@@ -334,6 +337,10 @@ namespace HideAndSeek.Map
             GameObject terrainObject = Terrain.CreateTerrainGameObject(terrainData);
             terrainObject.name = $"Terrain_{mapConfig.MapDisplayName}_{seed}";
             generatedTerrain = terrainObject.GetComponent<Terrain>();
+            terrainObject.transform.position = new Vector3(
+                -terrainData.size.x * 0.5f,
+                0f,
+                -terrainData.size.z * 0.5f);
             generatedTerrain.heightmapPixelError = 8f;
             generatedTerrain.drawInstanced = true;
 
