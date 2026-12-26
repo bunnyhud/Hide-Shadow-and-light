@@ -17,6 +17,12 @@ namespace HideAndSeek.UI
 
         private int activePointerId = int.MinValue;
 
+        public void Bind(TouchInputReader reader)
+        {
+            inputReader = reader;
+            if (inputReader == null) ResetStick();
+        }
+
         public void OnPointerDown(PointerEventData eventData)
         {
             if (activePointerId != int.MinValue) return;
@@ -56,13 +62,18 @@ namespace HideAndSeek.UI
             else inputReader.SetMoveInput(Vector2.zero);
         }
 
-        private void OnDisable()
+        private void ResetStick()
         {
             activePointerId = int.MinValue;
             if (handle != null) handle.anchoredPosition = Vector2.zero;
             if (inputReader == null) return;
             if (controlsLook) inputReader.SetLookInput(Vector2.zero);
             else inputReader.SetMoveInput(Vector2.zero);
+        }
+
+        private void OnDisable()
+        {
+            ResetStick();
         }
     }
 }
