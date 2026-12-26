@@ -192,7 +192,11 @@ namespace HideAndSeek.Networking
                 if (anchor.AnchorType != desired) continue;
                 CharacterController controller = player.GetComponent<CharacterController>();
                 if (controller != null) controller.enabled = false;
-                player.SetPositionAndRotation(anchor.transform.position, anchor.transform.rotation);
+                Vector3 spawnPosition = anchor.transform.position;
+                Terrain terrain = Terrain.activeTerrain;
+                if (terrain != null)
+                    spawnPosition.y = terrain.SampleHeight(spawnPosition) + terrain.transform.position.y + 1.05f;
+                player.SetPositionAndRotation(spawnPosition, anchor.transform.rotation);
                 if (controller != null) controller.enabled = true;
                 return;
             }
