@@ -61,6 +61,7 @@ namespace HideAndSeek.Networking
             {
                 CloseSocket();
                 ReleaseMulticastLock();
+                ClearDiscoveredRooms();
                 return;
             }
 
@@ -253,6 +254,13 @@ namespace HideAndSeek.Networking
 
             rooms[address] = room;
             RoomDiscovered?.Invoke(room);
+            RoomsChanged?.Invoke();
+        }
+
+        private void ClearDiscoveredRooms()
+        {
+            if (rooms.Count == 0) return;
+            rooms.Clear();
             RoomsChanged?.Invoke();
         }
 
