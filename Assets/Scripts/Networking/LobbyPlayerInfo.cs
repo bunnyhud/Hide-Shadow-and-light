@@ -62,6 +62,12 @@ namespace HideAndSeek.Networking
             isReady = ready;
         }
 
+        [Server]
+        public void ServerSetReady(bool ready)
+        {
+            isReady = ready;
+        }
+
         private void OnDisplayNameChanged(string oldValue, string newValue)
         {
             RosterChanged?.Invoke();
