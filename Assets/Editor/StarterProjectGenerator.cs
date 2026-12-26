@@ -82,7 +82,14 @@ namespace HideAndSeek.Editor
         {
             GameObject root = new GameObject("Player");
             root.AddComponent<NetworkIdentity>();
-            root.AddComponent<NetworkTransform>();
+            NetworkTransform networkTransform = root.AddComponent<NetworkTransform>();
+            SerializedObject networkTransformSerialized = new SerializedObject(networkTransform);
+            SerializedProperty syncDirection = networkTransformSerialized.FindProperty("syncDirection");
+            if (syncDirection != null)
+            {
+                syncDirection.enumValueIndex = 1;
+                networkTransformSerialized.ApplyModifiedPropertiesWithoutUndo();
+            }
             root.AddComponent<PlayerMatchState>();
             root.AddComponent<MatchInteractionController>();
 
@@ -212,6 +219,7 @@ namespace HideAndSeek.Editor
             );
 
             GameObject managers = new GameObject("GameSystems");
+            managers.AddComponent<NetworkIdentity>();
             GameManager gameManager = managers.AddComponent<GameManager>();
             SetObjectReference(gameManager, "gameConfig", gameConfig);
             managers.AddComponent<MapGenerator>();
