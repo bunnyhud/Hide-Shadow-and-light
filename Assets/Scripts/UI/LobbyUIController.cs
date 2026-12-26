@@ -20,6 +20,7 @@ namespace HideAndSeek.UI
         [SerializeField] private Button joinRoomButton;
         [SerializeField] private Button leaveRoomButton;
         [SerializeField] private Button readyButton;
+        [SerializeField] private Button startMatchButton;
 
         [Header("Участники")]
         [SerializeField] private Transform playerListRoot;
@@ -69,6 +70,7 @@ namespace HideAndSeek.UI
             if (joinRoomButton != null) joinRoomButton.onClick.AddListener(JoinRoom);
             if (leaveRoomButton != null) leaveRoomButton.onClick.AddListener(LeaveRoom);
             if (readyButton != null) readyButton.onClick.AddListener(ToggleReady);
+            if (startMatchButton != null) startMatchButton.onClick.AddListener(StartMatch);
             if (sendChatButton != null) sendChatButton.onClick.AddListener(SendChatMessage);
             SetStatus("Не подключено");
         }
@@ -79,6 +81,7 @@ namespace HideAndSeek.UI
             if (joinRoomButton != null) joinRoomButton.onClick.RemoveListener(JoinRoom);
             if (leaveRoomButton != null) leaveRoomButton.onClick.RemoveListener(LeaveRoom);
             if (readyButton != null) readyButton.onClick.RemoveListener(ToggleReady);
+            if (startMatchButton != null) startMatchButton.onClick.RemoveListener(StartMatch);
             if (sendChatButton != null) sendChatButton.onClick.RemoveListener(SendChatMessage);
         }
 
@@ -116,6 +119,26 @@ namespace HideAndSeek.UI
                 manager.StopSession();
                 SetStatus("Отключено");
             }
+        }
+
+        public void StartMatch()
+        {
+            MatchRoundCoordinator coordinator = FindObjectOfType<MatchRoundCoordinator>();
+            if (coordinator == null)
+            {
+                SetStatus("MatchRoundCoordinator не найден в сцене");
+                return;
+            }
+
+            if (!NetworkServer.active)
+            {
+                SetStatus("Начать раунд может только хост");
+                return;
+            }
+
+            SetStatus(coordinator.ServerBeginCountdown()
+                ? "Проверка готовности завершена"
+                : "Нужно минимум 2 игрока и готовность каждого");
         }
 
         public void ToggleReady()
