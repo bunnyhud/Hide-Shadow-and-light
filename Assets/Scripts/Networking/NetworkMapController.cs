@@ -14,6 +14,7 @@ namespace HideAndSeek.Networking
 
         [SyncVar(hook = nameof(OnMapIndexChanged))] private int selectedMapIndex;
         [SyncVar(hook = nameof(OnSeedChanged))] private int selectedSeed;
+        private bool mapSyncPending;
 
         public int SelectedMapIndex => selectedMapIndex;
         public int SelectedSeed => selectedSeed;
@@ -38,11 +39,19 @@ namespace HideAndSeek.Networking
 
         private void OnMapIndexChanged(int oldValue, int newValue)
         {
+            if (!isServer) mapSyncPending = true;
         }
 
         private void OnSeedChanged(int oldValue, int newValue)
         {
-            if (!isServer) ApplyMap();
+            if (!isServer) mapSyncPending = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (!mapSyncPending) return;
+            mapSyncPending = false;
+            ApplyMap();
         }
 
         private void ApplyMap()
