@@ -342,18 +342,27 @@ namespace HideAndSeek.Editor
             GameObject networkObject,
             HideAndSeekNetworkManager networkManager)
         {
-            Type transportType = AppDomain.CurrentDomain.GetAssemblies()
+            Type[] availableTransportTypes = AppDomain.CurrentDomain.GetAssemblies()
                 .SelectMany(GetLoadableTypes)
-                .FirstOrDefault(type =>
+                .Where(type =>
                     type != null &&
-                    type.Name == "TelepathyTransport" &&
-                    typeof(Transport).IsAssignableFrom(type));
+                    typeof(Transport).IsAssignableFrom(type))
+                .ToArray();
+
+            Type transportType = availableTransportTypes.FirstOrDefault(type =>
+                type.Name == "KcpTransport");
+
+            if (transportType == null)
+            {
+                transportType = availableTransportTypes.FirstOrDefault(type =>
+                    type.Name == "TelepathyTransport");
+            }
 
             if (transportType == null)
             {
                 Debug.LogWarning(
-                    "TelepathyTransport не найден. Добавьте Mirror Telepathy Transport " +
-                    "или KCP Transport и назначьте его в NetworkManager."
+                    "KcpTransport и TelepathyTransport не найдены. Проверьте установку Mirror " +
+                    "и назначьте транспорт вручную в NetworkManager."
                 );
                 return;
             }
