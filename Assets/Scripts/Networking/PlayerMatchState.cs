@@ -48,6 +48,7 @@ namespace HideAndSeek.Networking
         [Server]
         public void SetCaught(bool value)
         {
+            if (role != PlayerMatchRole.Hider || isEscaped) return;
             isCaught = value;
             if (value && isHidden)
             {
@@ -70,7 +71,8 @@ namespace HideAndSeek.Networking
             if (!NetworkServer.spawned.TryGetValue(targetNetId, out NetworkIdentity target)) return;
             PlayerMatchState targetState = target.GetComponent<PlayerMatchState>();
             if (targetState == null || targetState.role != PlayerMatchRole.Hider ||
-                targetState.isCaught || Vector3.Distance(transform.position, target.transform.position) > 2.6f)
+                targetState.isCaught || targetState.isEscaped ||
+                Vector3.Distance(transform.position, target.transform.position) > 2.6f)
                 return;
 
             targetState.SetCaught(true);
