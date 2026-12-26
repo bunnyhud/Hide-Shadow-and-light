@@ -243,7 +243,8 @@ namespace HideAndSeek.Networking
             MapAnchor selectedAnchor = spawnAnchors[spawnIndex % spawnAnchors.Count];
             CharacterController controller = player.GetComponent<CharacterController>();
             Vector3 spawnPosition = selectedAnchor.transform.position;
-            Terrain terrain = Terrain.activeTerrain;
+            MapGenerator mapGenerator = FindObjectOfType<MapGenerator>();
+            Terrain terrain = mapGenerator != null ? mapGenerator.GeneratedTerrain : Terrain.activeTerrain;
             if (terrain != null)
                 spawnPosition.y = terrain.SampleHeight(spawnPosition) + terrain.transform.position.y + 1.05f;
 
