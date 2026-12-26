@@ -254,22 +254,122 @@ namespace HideAndSeek.Editor
         {
             GameObject panel = CreatePanel("ControlSettings", parent,
                 new Vector2(0.5f, 0.02f), new Vector2(0.5f, 0.02f),
-                new Vector2(360f, 90f), new Color(0.04f, 0.055f, 0.075f, 0.9f));
-            CreateText("ControlModeLabel", panel.transform, "Клавиатура + мышь", 17,
-                new Vector2(0.05f, 0.1f), new Vector2(0.65f, 0.9f));
+                new Vector2(620f, 220f), new Color(0.04f, 0.055f, 0.075f, 0.94f));
+
+            CreateText("ControlModeLabel", panel.transform, "Клавиатура + мышь", 16,
+                new Vector2(0.04f, 0.82f), new Vector2(0.65f, 0.98f));
             GameObject toggleObject = new GameObject("KeyboardMouseToggle",
                 typeof(RectTransform), typeof(Toggle), typeof(Image));
+            RectTransform toggleRect = toggleObject.GetComponent<RectTransform>();
+            toggleRect.SetParent(panel.transform, false);
+            toggleRect.anchorMin = new Vector2(0.82f, 0.83f);
+            toggleRect.anchorMax = new Vector2(0.94f, 0.97f);
+            toggleRect.offsetMin = Vector2.zero;
+            toggleRect.offsetMax = Vector2.zero;
+            Toggle modeToggle = toggleObject.GetComponent<Toggle>();
+            modeToggle.targetGraphic = toggleObject.GetComponent<Image>();
+            InputModeToggle modeController = toggleObject.AddComponent<InputModeToggle>();
+            SetReference(modeController, "settings", settings);
+            SetReference(modeController, "modeToggle", modeToggle);
+
+            CreateText("SensitivityLabel", panel.transform, "Чувствительность мыши", 15,
+                new Vector2(0.04f, 0.63f), new Vector2(0.34f, 0.79f));
+            Slider sensitivity = CreateSlider("MouseSensitivitySlider", panel.transform,
+                new Vector2(0.36f, 0.66f), new Vector2(0.94f, 0.76f));
+
+            CreateText("InvertMouseLabel", panel.transform, "Инвертировать ось Y", 15,
+                new Vector2(0.04f, 0.43f), new Vector2(0.65f, 0.59f));
+            Toggle invertToggle = CreateToggle("InvertMouseYToggle", panel.transform,
+                new Vector2(0.82f, 0.44f), new Vector2(0.94f, 0.58f));
+
+            TMP_Text qualityStatus = CreateText("QualityStatus", panel.transform, "Графика", 14,
+                new Vector2(0.04f, 0.24f), new Vector2(0.28f, 0.40f));
+            Button lowQuality = CreateButton("LowQualityButton", panel.transform, "НИЗКАЯ",
+                new Vector2(0.30f, 0.25f), new Vector2(0.49f, 0.39f));
+            Button mediumQuality = CreateButton("MediumQualityButton", panel.transform, "СРЕДНЯЯ",
+                new Vector2(0.51f, 0.25f), new Vector2(0.72f, 0.39f));
+            Button highQuality = CreateButton("HighQualityButton", panel.transform, "ВЫСОКАЯ",
+                new Vector2(0.74f, 0.25f), new Vector2(0.95f, 0.39f));
+
+            GameSettingsController settingsController =
+                panel.AddComponent<GameSettingsController>();
+            SetReference(settingsController, "inputSettings", settings);
+            SetReference(settingsController, "sensitivitySlider", sensitivity);
+            SetReference(settingsController, "invertMouseYToggle", invertToggle);
+            SetReference(settingsController, "lowQualityButton", lowQuality);
+            SetReference(settingsController, "mediumQualityButton", mediumQuality);
+            SetReference(settingsController, "highQualityButton", highQuality);
+            SetReference(settingsController, "qualityStatusText", qualityStatus);
+        }
+
+        private static Toggle CreateToggle(
+            string name,
+            Transform parent,
+            Vector2 anchorMin,
+            Vector2 anchorMax)
+        {
+            GameObject toggleObject = new GameObject(name,
+                typeof(RectTransform), typeof(Image), typeof(Toggle));
             RectTransform rect = toggleObject.GetComponent<RectTransform>();
-            rect.SetParent(panel.transform, false);
-            rect.anchorMin = new Vector2(0.72f, 0.2f);
-            rect.anchorMax = new Vector2(0.94f, 0.8f);
+            rect.SetParent(parent, false);
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
+
             Toggle toggle = toggleObject.GetComponent<Toggle>();
             toggle.targetGraphic = toggleObject.GetComponent<Image>();
-            toggleObject.AddComponent<InputModeToggle>();
-            SetReference(toggleObject.GetComponent<InputModeToggle>(), "settings", settings);
-            SetReference(toggleObject.GetComponent<InputModeToggle>(), "modeToggle", toggle);
+            return toggle;
+        }
+
+        private static Slider CreateSlider(
+            string name,
+            Transform parent,
+            Vector2 anchorMin,
+            Vector2 anchorMax)
+        {
+            GameObject root = new GameObject(name,
+                typeof(RectTransform), typeof(Image), typeof(Slider));
+            RectTransform rootRect = root.GetComponent<RectTransform>();
+            rootRect.SetParent(parent, false);
+            rootRect.anchorMin = anchorMin;
+            rootRect.anchorMax = anchorMax;
+            rootRect.offsetMin = Vector2.zero;
+            rootRect.offsetMax = Vector2.zero;
+            root.GetComponent<Image>().color = new Color(0.12f, 0.15f, 0.18f, 1f);
+
+            GameObject fillArea = new GameObject("FillArea", typeof(RectTransform));
+            RectTransform fillAreaRect = fillArea.GetComponent<RectTransform>();
+            fillAreaRect.SetParent(root.transform, false);
+            fillAreaRect.anchorMin = new Vector2(0f, 0.2f);
+            fillAreaRect.anchorMax = new Vector2(1f, 0.8f);
+            fillAreaRect.offsetMin = new Vector2(8f, 0f);
+            fillAreaRect.offsetMax = new Vector2(-8f, 0f);
+
+            GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            RectTransform fillRect = fill.GetComponent<RectTransform>();
+            fillRect.SetParent(fillAreaRect, false);
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            fill.GetComponent<Image>().color = new Color(0.55f, 0.82f, 0.28f, 1f);
+
+            GameObject handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            RectTransform handleRect = handle.GetComponent<RectTransform>();
+            handleRect.SetParent(root.transform, false);
+            handleRect.sizeDelta = new Vector2(22f, 22f);
+            Image handleImage = handle.GetComponent<Image>();
+            handleImage.color = Color.white;
+
+            Slider slider = root.GetComponent<Slider>();
+            slider.fillRect = fillRect;
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handleImage;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0.1f;
+            slider.maxValue = 3f;
+            return slider;
         }
 
         private static void CreateEventSystem()
