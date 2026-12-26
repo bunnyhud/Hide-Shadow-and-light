@@ -33,7 +33,10 @@ namespace HideAndSeek.UI
         [SerializeField] private Button sendChatButton;
         [SerializeField] private TMP_Text chatHistoryText;
 
+        private const int MaxVisibleChatMessages = 40;
+
         private readonly List<LobbyPlayerRow> playerRows = new List<LobbyPlayerRow>();
+        private readonly List<string> chatHistoryLines = new List<string>();
         private LobbyPlayerInfo localPlayerInfo;
         private LobbyChatMessage localChat;
 
@@ -249,10 +252,11 @@ namespace HideAndSeek.UI
         {
             if (chatHistoryText == null) return;
 
-            string line = $"{senderName}: {message}";
-            chatHistoryText.text = string.IsNullOrEmpty(chatHistoryText.text)
-                ? line
-                : chatHistoryText.text + "\n" + line;
+            chatHistoryLines.Add($"{senderName}: {message}");
+            if (chatHistoryLines.Count > MaxVisibleChatMessages)
+                chatHistoryLines.RemoveAt(0);
+
+            chatHistoryText.text = string.Join("\n", chatHistoryLines);
         }
 
         private void HandleRoomDiscovered(DiscoveredLanRoom room)
