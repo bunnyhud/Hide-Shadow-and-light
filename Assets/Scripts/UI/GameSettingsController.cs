@@ -15,9 +15,18 @@ namespace HideAndSeek.UI
         [SerializeField] private Button mediumQualityButton;
         [SerializeField] private Button highQualityButton;
         [SerializeField] private TMP_Text qualityStatusText;
+        [SerializeField] private GameObject settingsPanel;
+        [SerializeField] private Button openSettingsButton;
+        [SerializeField] private Button closeSettingsButton;
 
         private void Start()
         {
+            if (settingsPanel != null) settingsPanel.SetActive(false);
+            if (openSettingsButton != null)
+                openSettingsButton.onClick.AddListener(OpenSettings);
+            if (closeSettingsButton != null)
+                closeSettingsButton.onClick.AddListener(CloseSettings);
+
             int savedQuality = PlayerPrefs.GetInt(
                 "hide_and_seek.quality_level",
                 QualitySettings.GetQualityLevel());
@@ -54,6 +63,10 @@ namespace HideAndSeek.UI
 
         private void OnDestroy()
         {
+            if (openSettingsButton != null)
+                openSettingsButton.onClick.RemoveListener(OpenSettings);
+            if (closeSettingsButton != null)
+                closeSettingsButton.onClick.RemoveListener(CloseSettings);
             if (sensitivitySlider != null)
                 sensitivitySlider.onValueChanged.RemoveListener(SetMouseSensitivity);
             if (invertMouseYToggle != null)
@@ -64,6 +77,16 @@ namespace HideAndSeek.UI
                 mediumQualityButton.onClick.RemoveListener(SetMediumQuality);
             if (highQualityButton != null)
                 highQualityButton.onClick.RemoveListener(SetHighQuality);
+        }
+
+        private void OpenSettings()
+        {
+            if (settingsPanel != null) settingsPanel.SetActive(true);
+        }
+
+        private void CloseSettings()
+        {
+            if (settingsPanel != null) settingsPanel.SetActive(false);
         }
 
         private void SetMouseSensitivity(float value)
