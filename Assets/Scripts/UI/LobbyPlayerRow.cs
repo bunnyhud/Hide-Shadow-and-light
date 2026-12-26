@@ -8,19 +8,33 @@ namespace HideAndSeek.UI
     /// </summary>
     public sealed class LobbyPlayerRow : MonoBehaviour
     {
+        private const string ReadyLabel = "Готов";
+        private const string NotReadyLabel = "Не готов";
+        private const string DefaultPlayerName = "Игрок";
+
         [SerializeField] private TMP_Text playerNameText;
         [SerializeField] private TMP_Text readyStateText;
 
+        private string displayedPlayerName;
+        private string displayedReadyLabel;
+
         public void SetData(string playerName, bool isReady)
         {
-            if (playerNameText != null)
+            string safePlayerName = string.IsNullOrWhiteSpace(playerName)
+                ? DefaultPlayerName
+                : playerName.Trim();
+
+            if (playerNameText != null && displayedPlayerName != safePlayerName)
             {
-                playerNameText.text = playerName;
+                displayedPlayerName = safePlayerName;
+                playerNameText.text = safePlayerName;
             }
 
-            if (readyStateText != null)
+            string readyLabel = isReady ? ReadyLabel : NotReadyLabel;
+            if (readyStateText != null && displayedReadyLabel != readyLabel)
             {
-                readyStateText.text = isReady ? "Готов" : "Не готов";
+                displayedReadyLabel = readyLabel;
+                readyStateText.text = readyLabel;
             }
         }
     }
