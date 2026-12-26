@@ -87,7 +87,21 @@ namespace HideAndSeek.Networking
             if (players.Count < minimumPlayers)
             {
                 state = NetworkRoundState.Waiting;
+                timeRemaining = 0f;
                 return;
+            }
+
+            foreach (NetworkIdentity identity in players)
+            {
+                if (identity == null || identity.GetComponent<PlayerMatchState>() == null)
+                {
+                    Debug.LogError(
+                        "Раунд не запущен: у одного из игроков отсутствует PlayerMatchState.",
+                        this);
+                    state = NetworkRoundState.Waiting;
+                    timeRemaining = 0f;
+                    return;
+                }
             }
 
             NetworkMapController mapController = FindObjectOfType<NetworkMapController>();
