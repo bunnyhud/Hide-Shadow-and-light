@@ -127,9 +127,25 @@ namespace HideAndSeek.Networking
 
         public override void OnServerDisconnect(NetworkConnectionToClient connection)
         {
+            PlayerMatchState leavingPlayer = connection != null && connection.identity != null
+                ? connection.identity.GetComponent<PlayerMatchState>()
+                : null;
+            PlayerMatchRole leavingRole = leavingPlayer != null
+                ? leavingPlayer.Role
+                : PlayerMatchRole.None;
+
             base.OnServerDisconnect(connection);
             ServerClientDisconnected?.Invoke(connection);
             ServerPlayerCountChanged?.Invoke(ConnectedPlayerCount);
+
+            if (!NetworkServer.active) return;
+            MatchRoundCoordinator coordinator = FindObjectOfType<MatchRoundCoordinator>();
+            if (coordinator == null || coordinator.State != NetworkRoundState.Playing) return;
+
+            if (leavingRole == PlayerMatchRole.Seeker)
+                coordinator.ServerAbortRound();
+            else
+                coordinator.ServerCheckWinConditions();
         }
 
         public override void OnClientConnect()
