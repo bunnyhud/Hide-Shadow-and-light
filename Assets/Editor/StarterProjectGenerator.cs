@@ -96,6 +96,32 @@ namespace HideAndSeek.Editor
             root.AddComponent<NoisePingBroadcaster>();
             root.AddComponent<NetworkFootstepAudio>();
 
+            Material bodyMaterial = CreateMaterialAsset(
+                "PlayerBody.mat",
+                new Color(0.22f, 0.27f, 0.31f, 1f));
+            Material accentMaterial = CreateMaterialAsset(
+                "PlayerAccent.mat",
+                new Color(0.62f, 0.76f, 0.38f, 1f));
+            CreatePlayerBodyPart(root.transform, "Body", PrimitiveType.Capsule,
+                new Vector3(0f, 0.92f, 0f), new Vector3(0.62f, 0.78f, 0.38f),
+                bodyMaterial, Vector3.zero);
+            CreatePlayerBodyPart(root.transform, "Head", PrimitiveType.Sphere,
+                new Vector3(0f, 1.76f, 0f), new Vector3(0.34f, 0.36f, 0.34f),
+                accentMaterial, Vector3.zero);
+            CreatePlayerBodyPart(root.transform, "LeftArm", PrimitiveType.Capsule,
+                new Vector3(-0.42f, 1.02f, 0f), new Vector3(0.18f, 0.55f, 0.18f),
+                bodyMaterial, new Vector3(0f, 0f, -12f));
+            CreatePlayerBodyPart(root.transform, "RightArm", PrimitiveType.Capsule,
+                new Vector3(0.42f, 1.02f, 0f), new Vector3(0.18f, 0.55f, 0.18f),
+                bodyMaterial, new Vector3(0f, 0f, 12f));
+            CreatePlayerBodyPart(root.transform, "LeftLeg", PrimitiveType.Capsule,
+                new Vector3(-0.18f, 0.34f, 0f), new Vector3(0.22f, 0.48f, 0.22f),
+                bodyMaterial, Vector3.zero);
+            CreatePlayerBodyPart(root.transform, "RightLeg", PrimitiveType.Capsule,
+                new Vector3(0.18f, 0.34f, 0f), new Vector3(0.22f, 0.48f, 0.22f),
+                bodyMaterial, Vector3.zero);
+            root.AddComponent<PlayerVisualController>();
+
             CharacterController characterController =
                 root.AddComponent<CharacterController>();
             characterController.height = 1.8f;
@@ -146,6 +172,53 @@ namespace HideAndSeek.Editor
 
             PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabFile);
             UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static Material CreateMaterialAsset(string fileName, Color color)
+        {
+            string path = ConfigPath + "/" + fileName;
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null) return material;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            if (shader == null)
+            {
+                Debug.LogError("Не найден подходящий shader для Player Prefab.");
+                return null;
+            }
+
+            material = new Material(shader)
+            {
+                name = Path.GetFileNameWithoutExtension(fileName),
+                color = color
+            };
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        private static void CreatePlayerBodyPart(
+            Transform parent,
+            string objectName,
+            PrimitiveType primitiveType,
+            Vector3 localPosition,
+            Vector3 localScale,
+            Material material,
+            Vector3 localEulerAngles)
+        {
+            GameObject part = GameObject.CreatePrimitive(primitiveType);
+            part.name = objectName;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = localScale;
+            part.transform.localEulerAngles = localEulerAngles;
+
+            Collider partCollider = part.GetComponent<Collider>();
+            if (partCollider != null) UnityEngine.Object.DestroyImmediate(partCollider);
+
+            Renderer partRenderer = part.GetComponent<Renderer>();
+            if (partRenderer != null && material != null)
+                partRenderer.sharedMaterial = material;
         }
 
         private static MapCatalog CreateMapCatalog(MapConfig defaultConfig)
