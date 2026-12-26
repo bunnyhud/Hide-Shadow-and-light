@@ -41,6 +41,7 @@ namespace HideAndSeek.UI
         {
             LobbyPlayerInfo.RosterChanged += RefreshPlayerList;
             LobbyChatMessage.MessageReceived += AppendChatMessage;
+            LanRoomDiscovery.RoomDiscovered += HandleRoomDiscovered;
             HideAndSeekNetworkManager manager = HideAndSeekNetworkManager.Instance;
             if (manager != null)
             {
@@ -56,6 +57,7 @@ namespace HideAndSeek.UI
         {
             LobbyPlayerInfo.RosterChanged -= RefreshPlayerList;
             LobbyChatMessage.MessageReceived -= AppendChatMessage;
+            LanRoomDiscovery.RoomDiscovered -= HandleRoomDiscovered;
             HideAndSeekNetworkManager manager = HideAndSeekNetworkManager.Instance;
             if (manager != null)
             {
@@ -251,6 +253,14 @@ namespace HideAndSeek.UI
             chatHistoryText.text = string.IsNullOrEmpty(chatHistoryText.text)
                 ? line
                 : chatHistoryText.text + "\n" + line;
+        }
+
+        private void HandleRoomDiscovered(DiscoveredLanRoom room)
+        {
+            if (addressInput != null && string.IsNullOrWhiteSpace(addressInput.text))
+                addressInput.text = room.Address;
+
+            SetStatus($"Найдена комната: {room.RoomName} · {room.PlayerCount}/{room.MaximumPlayers} · {room.Address}");
         }
 
         private void HandleConnected()
