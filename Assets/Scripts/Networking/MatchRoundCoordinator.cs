@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using HideAndSeek.Core;
+using HideAndSeek.Map;
+using Mirror;
+using UnityEngine;
+
+namespace HideAndSeek.Networking
+{
+    public enum NetworkRoundState
+    {
+        Waiting = 0,
+        Countdown = 1,
+        Playing = 2,
+        Finished = 3
+    }
+
+    [DisallowMultipleComponent]
+    public sealed class MatchRoundCoordinator : NetworkBehaviour
+    {
+        [SerializeField, Min(2)] private int minimumPlayers = 2;
+        [SerializeField, Min(30f)] private float roundDuration = 300f;
+        [SerializeField, Min(0f)] private float countdownDuration = 8f;
+        [SerializeField, Min(1f)] private float seekerReleaseDelay = 12f;
+
+        [SyncVar(hook = nameof(OnStateChanged))] private NetworkRoundState state;
+        [SyncVar(hook = nameof(OnTimerChanged))] private float timeRemaining;
+        [SyncVar] private RoundResult result;
+
+        public NetworkRoundState State => state;
+        public float TimeRemaining => timeRemaining;
+        public RoundResult Result => result;
+        public event Action<NetworkRoundState> StateChanged;
+        public event Action<float> TimerChanged;
+        public event Action<RoundResult> RoundFinished;
+
+        [Server]
+        public bool ServerBeginCountdown()
+        {
+            if (state != NetworkRoundState.Waiting) return false;
+            List<NetworkIdentity> players = GetPlayers();
+            if (players.Count < minimumPlayers) return false;
+
+            foreach (NetworkIdentity identity in players)
+            {
+                LobbyPlayerInfo lobby = identity.GetComponent<LobbyPlayerInfo>();
+                if (lobby == null || !lobby.IsReady) return false;
+            }
+
+            state = NetworkRoundState.Countdown;
+            timeRemaining = countdownDuration;
+            return true;
+        }
+
+        [ServerCallback]
+        private void Update()
+        {
+            if (state == NetworkRoundState.Countdown)
+            {
+                timeRemaining = Mathf.Max(0f, timeRemaining - Time.deltaTime);
+                if (timeRemaining <= 0f) ServerStartRound();
+                return;
+            }
+
+            if (state != NetworkRoundState.Playing) return;
+            timeRemaining = Mathf.Max(0f, timeRemaining - Time.deltaTime);
+            if (timeRemaining <= 0f) ServerFinishRound(RoundResult.HidersWon);
+        }
+
+        [Server]
+        private void ServerStartRound()
+        {
+            List<NetworkIdentity> players = GetPlayers();
+            if (players.Count < minimumPlayers)
+            {
+                state = NetworkRoundState.Waiting;
+                return;
+            }
+
+            Shuffle(players);
+            for (int index = 0; index < players.Count; index++)
+            {
+                PlayerMatchState matchState = players[index].GetComponent<PlayerMatchState>();
+                if (matchState == null) continue;
+                matchState.SetRole(index == 0 ? PlayerMatchRole.Seeker : PlayerMatchRole.Hider);
+                MoveToRoleSpawn(players[index].transform, index == 0);
+            }
+
+            state = NetworkRoundState.Playing;
+            timeRemaining = roundDuration;
+            Invoke(nameof(ServerReleaseSeekers), seekerReleaseDelay);
+        }
+
+        [Server]
+        private void ServerReleaseSeekers()
+        {
+            if (state != NetworkRoundState.Playing) return;
+            RpcSeekersReleased();
+        }
+
+        [ClientRpc]
+        private void RpcSeekersReleased()
+        {
+            Debug.Log("Искатели вышли на поиски.");
+        }
+
+        [Server]
+        public void ServerCheckWinConditions()
+        {
+            if (state != NetworkRoundState.Playing) return;
+            int hidersRemaining = 0;
+            foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
+            {
+                PlayerMatchState player = identity.GetComponent<PlayerMatchState>();
+                if (player != null && player.Role == PlayerMatchRole.Hider && !player.IsCaught)
+                    hidersRemaining++;
+            }
+
+            if (hidersRemaining == 0) ServerFinishRound(RoundResult.SeekersWon);
+        }
+
+        [Server]
+        public void ServerHiderEscaped(NetworkIdentity hider)
+        {
+            if (state != NetworkRoundState.Playing || hider == null) return;
+            PlayerMatchState player = hider.GetComponent<PlayerMatchState>();
+            if (player == null || player.Role != PlayerMatchRole.Hider || player.IsCaught) return;
+            player.SetCaught(true);
+            ServerCheckWinConditions();
+        }
+
+        [Server]
+        private void ServerFinishRound(RoundResult roundResult)
+        {
+            if (state != NetworkRoundState.Playing) return;
+            result = roundResult;
+            state = NetworkRoundState.Finished;
+            CancelInvoke(nameof(ServerReleaseSeekers));
+            RpcRoundFinished(roundResult);
+            RoundFinished?.Invoke(roundResult);
+        }
+
+        [ClientRpc]
+        private void RpcRoundFinished(RoundResult roundResult)
+        {
+            RoundFinished?.Invoke(roundResult);
+        }
+
+        [Server]
+        public void ServerResetRound()
+        {
+            CancelInvoke(nameof(ServerReleaseSeekers));
+            foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
+            {
+                PlayerMatchState player = identity.GetComponent<PlayerMatchState>();
+                if (player != null) player.SetRole(PlayerMatchRole.None);
+            }
+            result = RoundResult.None;
+            timeRemaining = 0f;
+            state = NetworkRoundState.Waiting;
+        }
+
+        private List<NetworkIdentity> GetPlayers()
+        {
+            List<NetworkIdentity> players = new List<NetworkIdentity>();
+            foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values)
+            {
+                if (connection != null && connection.identity != null)
+                    players.Add(connection.identity);
+            }
+            return players;
+        }
+
+        private void MoveToRoleSpawn(Transform player, bool seeker)
+        {
+            MapAnchorType desired = seeker ? MapAnchorType.SeekerStart : MapAnchorType.PlayerStart;
+            MapAnchor[] anchors = FindObjectsOfType<MapAnchor>();
+            foreach (MapAnchor anchor in anchors)
+            {
+                if (anchor.AnchorType != desired) continue;
+                CharacterController controller = player.GetComponent<CharacterController>();
+                if (controller != null) controller.enabled = false;
+                player.SetPositionAndRotation(anchor.transform.position, anchor.transform.rotation);
+                if (controller != null) controller.enabled = true;
+                return;
+            }
+        }
+
+        private static void Shuffle(List<NetworkIdentity> players)
+        {
+            System.Random random = new System.Random();
+            for (int index = players.Count - 1; index > 0; index--)
+            {
+                int swapIndex = random.Next(index + 1);
+                (players[index], players[swapIndex]) = (players[swapIndex], players[index]);
+            }
+        }
+
+        private void OnStateChanged(NetworkRoundState oldValue, NetworkRoundState newValue)
+        {
+            StateChanged?.Invoke(newValue);
+        }
+
+        private void OnTimerChanged(float oldValue, float newValue)
+        {
+            TimerChanged?.Invoke(newValue);
+        }
+    }
+}
