@@ -1,0 +1,260 @@
+using System;
+using System.IO;
+using System.Linq;
+using HideAndSeek.Core;
+using HideAndSeek.Input;
+using HideAndSeek.Map;
+using HideAndSeek.Networking;
+using HideAndSeek.Player;
+using HideAndSeek.ScriptableObjects.Configs;
+using Mirror;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace HideAndSeek.Editor
+{
+    /// <summary>
+    /// Создаёт минимальный набор конфигураций, Player Prefab и стартовую сцену.
+    /// Запускается вручную из меню Tools/Hide And Seek/Generate Starter Project.
+    /// </summary>
+    public static class StarterProjectGenerator
+    {
+        private const string ConfigPath = "Assets/ScriptableObjects/Generated";
+        private const string PrefabPath = "Assets/Prefabs";
+        private const string ScenePath = "Assets/Scenes";
+        private const string SceneFile = ScenePath + "/Main.unity";
+        private const string PlayerPrefabFile = PrefabPath + "/Player.prefab";
+
+        [MenuItem("Tools/Hide And Seek/Generate Starter Project")]
+        public static void GenerateStarterProject()
+        {
+            EnsureFolder("Assets/ScriptableObjects", "Generated");
+            EnsureFolder("Assets", "Prefabs");
+            EnsureFolder("Assets", "Scenes");
+
+            GameConfig gameConfig = CreateAsset<GameConfig>("GameConfig.asset");
+            PlayerMovementConfig movementConfig =
+                CreateAsset<PlayerMovementConfig>("PlayerMovementConfig.asset");
+            FlashlightConfig flashlightConfig =
+                CreateAsset<FlashlightConfig>("FlashlightConfig.asset");
+            InputSettings inputSettings = CreateAsset<InputSettings>("InputSettings.asset");
+            MapConfig mapConfig = CreateAsset<MapConfig>("MapConfig.asset");
+
+            GameObject playerPrefab = CreatePlayerPrefab(
+                movementConfig,
+                flashlightConfig,
+                inputSettings
+            );
+
+            CreateMainScene(gameConfig, mapConfig, playerPrefab);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            EditorUtility.DisplayDialog(
+                "Прятки 3D",
+                "Стартовые assets и сцена созданы. Откройте Assets/Scenes/Main.unity. " +
+                "Сетевой транспорт и параметры Android требуют дополнительной настройки.",
+                "Понятно"
+            );
+        }
+
+        private static T CreateAsset<T>(string fileName) where T : ScriptableObject
+        {
+            string path = ConfigPath + "/" + fileName;
+            T asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null)
+            {
+                return asset;
+            }
+
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        private static void CreatePlayerPrefab(
+            PlayerMovementConfig movementConfig,
+            FlashlightConfig flashlightConfig,
+            InputSettings inputSettings)
+        {
+            GameObject root = new GameObject("Player");
+            root.AddComponent<NetworkIdentity>();
+
+            CharacterController characterController =
+                root.AddComponent<CharacterController>();
+            characterController.height = 1.8f;
+            characterController.radius = 0.35f;
+            characterController.center = new Vector3(0f, 0.9f, 0f);
+
+            KeyboardMouseInputReader keyboardInput =
+                root.AddComponent<KeyboardMouseInputReader>();
+            TouchInputReader touchInput = root.AddComponent<TouchInputReader>();
+
+            Transform cameraPivot = new GameObject("CameraPivot").transform;
+            cameraPivot.SetParent(root.transform, false);
+            cameraPivot.localPosition = new Vector3(0f, 1.62f, 0f);
+
+            GameObject cameraObject = new GameObject("PlayerCamera");
+            cameraObject.transform.SetParent(cameraPivot, false);
+            Camera playerCamera = cameraObject.AddComponent<Camera>();
+            playerCamera.enabled = false;
+            AudioListener audioListener = cameraObject.AddComponent<AudioListener>();
+            audioListener.enabled = false;
+
+            LocalPlayerCamera localCamera =
+                root.AddComponent<LocalPlayerCamera>();
+            SetObjectReference(localCamera, "playerCamera", playerCamera);
+            SetObjectReference(localCamera, "audioListener", audioListener);
+
+            PlayerController playerController = root.AddComponent<PlayerController>();
+            SetObjectReference(playerController, "cameraPivot", cameraPivot);
+            SetObjectReference(playerController, "inputSettings", inputSettings);
+            SetObjectReference(playerController, "keyboardInput", keyboardInput);
+            SetObjectReference(playerController, "touchInput", touchInput);
+            SetObjectReference(playerController, "movementConfig", movementConfig);
+
+            Light flashlightLight = cameraObject.AddComponent<Light>();
+            flashlightLight.type = LightType.Spot;
+            flashlightLight.enabled = false;
+
+            FlashlightController flashlight =
+                root.AddComponent<FlashlightController>();
+            SetObjectReference(flashlight, "flashlightLight", flashlightLight);
+            SetObjectReference(flashlight, "playerController", playerController);
+            SetObjectReference(flashlight, "flashlightConfig", flashlightConfig);
+
+            root.AddComponent<LobbyPlayerInfo>();
+            root.AddComponent<LobbyChatMessage>();
+
+            PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabFile);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static void CreateMainScene(
+            GameConfig gameConfig,
+            MapConfig mapConfig,
+            GameObject playerPrefab)
+        {
+            Scene scene = EditorSceneManager.NewScene(
+                NewSceneSetup.EmptyScene,
+                NewSceneMode.Single
+            );
+
+            GameObject managers = new GameObject("GameSystems");
+            GameManager gameManager = managers.AddComponent<GameManager>();
+            SetObjectReference(gameManager, "gameConfig", gameConfig);
+            managers.AddComponent<MapGenerator>();
+            SetObjectReference(managers.GetComponent<MapGenerator>(), "mapConfig", mapConfig);
+
+            GameObject networkObject = new GameObject("NetworkManager");
+            HideAndSeekNetworkManager networkManager =
+                networkObject.AddComponent<HideAndSeekNetworkManager>();
+            networkManager.playerPrefab = playerPrefab;
+            networkManager.autoCreatePlayer = true;
+
+            AddDefaultTransport(networkObject, networkManager);
+
+            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            floor.name = "TemporaryFloor";
+            floor.transform.position = Vector3.zero;
+            floor.transform.localScale = new Vector3(50f, 1f, 50f);
+
+            GameObject lightObject = new GameObject("Directional Light");
+            Light directionalLight = lightObject.AddComponent<Light>();
+            directionalLight.type = LightType.Directional;
+            directionalLight.intensity = 1.1f;
+            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            GameObject previewCameraObject = new GameObject("EditorPreviewCamera");
+            Camera previewCamera = previewCameraObject.AddComponent<Camera>();
+            previewCamera.tag = "MainCamera";
+            previewCameraObject.transform.position = new Vector3(0f, 8f, -12f);
+            previewCameraObject.transform.rotation = Quaternion.Euler(25f, 0f, 0f);
+
+            EditorSceneManager.SaveScene(scene, SceneFile);
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(SceneFile, true)
+            };
+        }
+
+        private static void AddDefaultTransport(
+            GameObject networkObject,
+            HideAndSeekNetworkManager networkManager)
+        {
+            Type transportType = AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(GetLoadableTypes)
+                .FirstOrDefault(type =>
+                    type != null &&
+                    type.Name == "TelepathyTransport" &&
+                    typeof(Transport).IsAssignableFrom(type));
+
+            if (transportType == null)
+            {
+                Debug.LogWarning(
+                    "TelepathyTransport не найден. Добавьте Mirror Telepathy Transport " +
+                    "или KCP Transport и назначьте его в NetworkManager."
+                );
+                return;
+            }
+
+            Component transport = networkObject.AddComponent(transportType);
+            SerializedObject serializedManager = new SerializedObject(networkManager);
+            SerializedProperty transportProperty =
+                serializedManager.FindProperty("transport");
+
+            if (transportProperty == null)
+            {
+                Debug.LogWarning("Не найдено сериализованное поле transport у NetworkManager.");
+                return;
+            }
+
+            transportProperty.objectReferenceValue = transport;
+            serializedManager.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Type[] GetLoadableTypes(System.Reflection.Assembly assembly)
+        {
+            try
+            {
+                return assembly.GetTypes();
+            }
+            catch (System.Reflection.ReflectionTypeLoadException exception)
+            {
+                return exception.Types;
+            }
+        }
+
+        private static void SetObjectReference(
+            UnityEngine.Object target,
+            string propertyName,
+            UnityEngine.Object value)
+        {
+            SerializedObject serializedObject = new SerializedObject(target);
+            SerializedProperty property = serializedObject.FindProperty(propertyName);
+
+            if (property == null)
+            {
+                Debug.LogWarning(
+                    $"Не найдено поле {propertyName} у {target.GetType().Name}.",
+                    target
+                );
+                return;
+            }
+
+            property.objectReferenceValue = value;
+            serializedObject.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void EnsureFolder(string parent, string folderName)
+        {
+            string path = parent + "/" + folderName;
+            if (!AssetDatabase.IsValidFolder(path))
+            {
+                AssetDatabase.CreateFolder(parent, folderName);
+            }
+        }
+    }
+}
