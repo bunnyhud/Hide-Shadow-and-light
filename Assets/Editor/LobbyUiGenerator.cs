@@ -43,7 +43,7 @@ namespace HideAndSeek.Editor
             EnsureFolder("Assets/Prefabs", "Generated");
             LobbyPlayerRow rowPrefab = CreatePlayerRowPrefab();
             Canvas canvas = CreateCanvas();
-            GameObject lobbyPanel = CreateLobbyPanel(canvas.transform, rowPrefab);
+            CreateLobbyPanel(canvas.transform, rowPrefab);
             GameObject touchRoot = CreateTouchHud(canvas.transform);
             CreateSettingsPanel(canvas.transform, inputSettings);
             TouchHudBinder binder = canvas.gameObject.AddComponent<TouchHudBinder>();
@@ -57,9 +57,9 @@ namespace HideAndSeek.Editor
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
             EditorUtility.DisplayDialog("Прятки 3D",
-                "Интерфейс добавлен в текущую сцену. Важно: ссылки на локальный TouchInputReader " +
-                "в HUD назначены на компонент из prefab-шаблона; при сетевом запуске " +
-                "переназначайте их на локальный экземпляр игрока через HUD binder.",
+                "Интерфейс добавлен в текущую сцену. TouchHudBinder автоматически ищет " +
+                "локального игрока Mirror и привязывает его TouchInputReader к стикам и кнопкам. " +
+                "Проверьте сцену в Unity Play Mode и настройте сетевой транспорт.",
                 "Понятно");
         }
 
@@ -69,7 +69,8 @@ namespace HideAndSeek.Editor
             LobbyPlayerRow existing = AssetDatabase.LoadAssetAtPath<LobbyPlayerRow>(path);
             if (existing != null) return existing;
 
-            GameObject row = new GameObject("LobbyPlayerRow", typeof(RectTransform), typeof(Image));
+            GameObject row = new GameObject("LobbyPlayerRow", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            row.GetComponent<LayoutElement>().preferredHeight = 44f;
             Image background = row.GetComponent<Image>();
             background.color = new Color(0.12f, 0.14f, 0.17f, 0.95f);
             TMP_Text name = CreateText("PlayerName", row.transform, "Игрок", 18,
@@ -171,10 +172,8 @@ namespace HideAndSeek.Editor
             rootRect.offsetMin = Vector2.zero;
             rootRect.offsetMax = Vector2.zero;
 
-            GameObject move = CreateStick("MoveStick", root.transform,
-                new Vector2(0.13f, 0.19f), false);
-            GameObject look = CreateStick("LookStick", root.transform,
-                new Vector2(0.82f, 0.19f), true);
+            CreateStick("MoveStick", root.transform, new Vector2(0.13f, 0.19f), false);
+            CreateStick("LookStick", root.transform, new Vector2(0.82f, 0.19f), true);
             CreateTouchButton(root.transform, "RunButton", "БЕГ", new Vector2(0.28f, 0.13f),
                 TouchActionButton.ActionType.Run);
             CreateTouchButton(root.transform, "CrouchButton", "ПРИСЕСТЬ", new Vector2(0.39f, 0.13f),
