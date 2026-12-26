@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using HideAndSeek.Audio;
 using HideAndSeek.Core;
 using HideAndSeek.Input;
 using HideAndSeek.Map;
@@ -222,6 +223,7 @@ namespace HideAndSeek.Editor
             GameObject managers = new GameObject("GameSystems");
             managers.AddComponent<NetworkIdentity>();
             managers.AddComponent<MobileRuntimeTuning>();
+            managers.AddComponent<ProceduralAmbience>();
             GameManager gameManager = managers.AddComponent<GameManager>();
             SetObjectReference(gameManager, "gameConfig", gameConfig);
             managers.AddComponent<MapGenerator>();
