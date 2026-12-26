@@ -274,7 +274,7 @@ namespace HideAndSeek.Networking
             MapGenerator mapGenerator = FindObjectOfType<MapGenerator>();
             Terrain terrain = mapGenerator != null ? mapGenerator.GeneratedTerrain : Terrain.activeTerrain;
             if (terrain != null)
-                spawnPosition.y = terrain.SampleHeight(spawnPosition) + terrain.transform.position.y + 1.05f;
+                spawnPosition.y = terrain.SampleHeight(spawnPosition) + terrain.transform.position.y + 0.05f;
 
             if (controller != null) controller.enabled = false;
             player.SetPositionAndRotation(spawnPosition, selectedAnchor.transform.rotation);
