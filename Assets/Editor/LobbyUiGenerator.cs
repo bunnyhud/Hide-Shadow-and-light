@@ -30,10 +30,9 @@ namespace HideAndSeek.Editor
                 return;
             }
 
-            TouchInputReader touchReader = playerPrefab.GetComponent<TouchInputReader>();
             InputSettings inputSettings = AssetDatabase.LoadAssetAtPath<InputSettings>(
                 "Assets/ScriptableObjects/Generated/InputSettings.asset");
-            if (touchReader == null || inputSettings == null)
+            if (inputSettings == null)
             {
                 EditorUtility.DisplayDialog("Прятки 3D",
                     "В Player Prefab или Generated assets не найдены настройки управления.",
@@ -45,8 +44,13 @@ namespace HideAndSeek.Editor
             LobbyPlayerRow rowPrefab = CreatePlayerRowPrefab();
             Canvas canvas = CreateCanvas();
             GameObject lobbyPanel = CreateLobbyPanel(canvas.transform, rowPrefab);
-            GameObject touchRoot = CreateTouchHud(canvas.transform, touchReader);
-            CreateSettingsPanel(canvas.transform, inputSettings, touchRoot);
+            GameObject touchRoot = CreateTouchHud(canvas.transform);
+            CreateSettingsPanel(canvas.transform, inputSettings);
+            TouchHudBinder binder = canvas.gameObject.AddComponent<TouchHudBinder>();
+            SetReference(binder, "controlsRoot", touchRoot.transform);
+            TouchControlsVisibility visibility = canvas.gameObject.AddComponent<TouchControlsVisibility>();
+            SetReference(visibility, "settings", inputSettings);
+            SetReference(visibility, "targetRoot", touchRoot);
             CreateEventSystem();
 
             EditorUtility.SetDirty(canvas);
@@ -157,10 +161,9 @@ namespace HideAndSeek.Editor
             return panel;
         }
 
-        private static GameObject CreateTouchHud(Transform parent, TouchInputReader inputReader)
+        private static GameObject CreateTouchHud(Transform parent)
         {
-            GameObject root = new GameObject("TouchControls",
-                typeof(RectTransform), typeof(TouchControlsVisibility));
+            GameObject root = new GameObject("TouchControls", typeof(RectTransform));
             RectTransform rootRect = root.GetComponent<RectTransform>();
             rootRect.SetParent(parent, false);
             rootRect.anchorMin = Vector2.zero;
@@ -169,28 +172,23 @@ namespace HideAndSeek.Editor
             rootRect.offsetMax = Vector2.zero;
 
             GameObject move = CreateStick("MoveStick", root.transform,
-                new Vector2(0.13f, 0.19f), inputReader, false);
+                new Vector2(0.13f, 0.19f), false);
             GameObject look = CreateStick("LookStick", root.transform,
-                new Vector2(0.82f, 0.19f), inputReader, true);
+                new Vector2(0.82f, 0.19f), true);
             CreateTouchButton(root.transform, "RunButton", "БЕГ", new Vector2(0.28f, 0.13f),
-                TouchActionButton.ActionType.Run, inputReader);
+                TouchActionButton.ActionType.Run);
             CreateTouchButton(root.transform, "CrouchButton", "ПРИСЕСТЬ", new Vector2(0.39f, 0.13f),
-                TouchActionButton.ActionType.Crouch, inputReader);
+                TouchActionButton.ActionType.Crouch);
             CreateTouchButton(root.transform, "InteractButton", "E", new Vector2(0.88f, 0.42f),
-                TouchActionButton.ActionType.Interact, inputReader);
+                TouchActionButton.ActionType.Interact);
             CreateTouchButton(root.transform, "FlashlightButton", "СВЕТ", new Vector2(0.76f, 0.42f),
-                TouchActionButton.ActionType.Flashlight, inputReader);
+                TouchActionButton.ActionType.Flashlight);
 
-            TouchControlsVisibility visibility = root.GetComponent<TouchControlsVisibility>();
-            SetReference(visibility, "settings",
-                AssetDatabase.LoadAssetAtPath<InputSettings>(
-                    "Assets/ScriptableObjects/Generated/InputSettings.asset"));
-            SetReference(visibility, "targetRoot", root);
             return root;
         }
 
         private static GameObject CreateStick(string name, Transform parent, Vector2 anchor,
-            TouchInputReader reader, bool controlsLook)
+            bool controlsLook)
         {
             GameObject background = CreatePanel(name, parent, anchor, anchor,
                 new Vector2(190f, 190f), new Color(0.2f, 0.24f, 0.3f, 0.45f));
@@ -200,7 +198,6 @@ namespace HideAndSeek.Editor
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(74f, 74f), new Color(0.72f, 0.9f, 1f, 0.75f));
             TouchStickUI stick = background.AddComponent<TouchStickUI>();
-            SetReference(stick, "inputReader", reader);
             SetReference(stick, "background", background.GetComponent<RectTransform>());
             SetReference(stick, "handle", handle.GetComponent<RectTransform>());
             SetBool(stick, "controlsLook", controlsLook);
@@ -208,20 +205,18 @@ namespace HideAndSeek.Editor
         }
 
         private static void CreateTouchButton(Transform parent, string name, string label,
-            Vector2 anchor, TouchActionButton.ActionType action, TouchInputReader reader)
+            Vector2 anchor, TouchActionButton.ActionType action)
         {
             GameObject buttonObject = CreatePanel(name, parent, anchor, anchor,
                 new Vector2(112f, 72f), new Color(0.14f, 0.2f, 0.27f, 0.82f));
             CreateText("Label", buttonObject.transform, label, 15, Vector2.zero, Vector2.one);
             buttonObject.AddComponent<TouchActionButton>();
             TouchActionButton component = buttonObject.GetComponent<TouchActionButton>();
-            SetReference(component, "inputReader", reader);
             SetEnum(component, "actionType", (int)action);
             buttonObject.AddComponent<Button>().transition = Selectable.Transition.None;
         }
 
-        private static void CreateSettingsPanel(Transform parent, InputSettings settings,
-            GameObject touchRoot)
+        private static void CreateSettingsPanel(Transform parent, InputSettings settings)
         {
             GameObject panel = CreatePanel("ControlSettings", parent,
                 new Vector2(0.5f, 0.02f), new Vector2(0.5f, 0.02f),
