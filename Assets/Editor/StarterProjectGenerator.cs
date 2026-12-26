@@ -227,6 +227,7 @@ namespace HideAndSeek.Editor
             managers.AddComponent<MapGenerator>();
             SetObjectReference(managers.GetComponent<MapGenerator>(), "mapConfig", mapConfig);
             managers.AddComponent<MatchRoundCoordinator>();
+            managers.AddComponent<LanRoomDiscovery>();
 
             GameObject mapNetworkObject = new GameObject("NetworkMapController");
             mapNetworkObject.AddComponent<NetworkIdentity>();
