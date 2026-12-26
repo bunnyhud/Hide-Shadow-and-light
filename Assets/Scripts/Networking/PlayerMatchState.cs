@@ -11,6 +11,7 @@ namespace HideAndSeek.Networking
         [SyncVar] private bool isHidden;
         [SyncVar] private bool isEscaped;
         [SyncVar] private bool isSeekerReleased = true;
+        private uint occupiedSpotNetId;
 
         public PlayerMatchRole Role => role;
         public bool IsCaught => isCaught;
@@ -49,6 +50,7 @@ namespace HideAndSeek.Networking
             isCaught = value;
             if (value && isHidden)
             {
+                ReleaseOccupiedSpot();
                 isHidden = false;
                 RpcSetHiddenVisual(false);
             }
@@ -88,6 +90,7 @@ namespace HideAndSeek.Networking
             if (spot.ServerTryOccupy(netIdentity))
             {
                 isHidden = true;
+                occupiedSpotNetId = spotNetId;
                 RpcSetHiddenVisual(true);
             }
         }
@@ -100,8 +103,27 @@ namespace HideAndSeek.Networking
 
             HideableSpot spot = spotIdentity.GetComponent<HideableSpot>();
             if (spot != null) spot.ServerRelease(netIdentity);
+            occupiedSpotNetId = 0;
             isHidden = false;
             RpcSetHiddenVisual(false);
+        }
+
+        public override void OnStopServer()
+        {
+            ReleaseOccupiedSpot();
+            base.OnStopServer();
+        }
+
+        [Server]
+        private void ReleaseOccupiedSpot()
+        {
+            if (occupiedSpotNetId == 0) return;
+            if (NetworkServer.spawned.TryGetValue(occupiedSpotNetId, out NetworkIdentity spotIdentity))
+            {
+                HideableSpot spot = spotIdentity.GetComponent<HideableSpot>();
+                if (spot != null) spot.ServerRelease(netIdentity);
+            }
+            occupiedSpotNetId = 0;
         }
 
         [ClientRpc]
