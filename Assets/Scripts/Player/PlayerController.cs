@@ -82,12 +82,26 @@ namespace HideAndSeek.Player
 
             ApplyLook(look);
             PlayerMatchState matchState = GetComponent<PlayerMatchState>();
+            if (matchState != null && (matchState.IsCaught || matchState.IsEscaped))
+            {
+                ApplyMovement(Vector2.zero, false, false);
+                return;
+            }
+
             if (matchState != null && matchState.Role == PlayerMatchRole.Seeker &&
                 !matchState.IsSeekerReleased)
             {
                 ApplyMovement(Vector2.zero, false, false);
                 return;
             }
+
+            if (matchState != null && matchState.IsHidden)
+            {
+                ApplyMovement(Vector2.zero, false, false);
+                HandleActions();
+                return;
+            }
+
             ApplyMovement(move, runHeld, crouchHeld);
             HandleActions();
         }
