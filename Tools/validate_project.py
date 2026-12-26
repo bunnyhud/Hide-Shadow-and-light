@@ -18,6 +18,8 @@ REQUIRED_FILES = (
     "Assets/Scripts/Player/FlashlightController.cs",
     "Assets/Scripts/UI/LobbyUIController.cs",
     "Assets/Scripts/Map/MapGenerator.cs",
+    "Assets/Scripts/Player/LocalPlayerCamera.cs",
+    "Assets/Editor/StarterProjectGenerator.cs",
 )
 REQUIRED_PACKAGES = (
     "com.unity.inputsystem",
