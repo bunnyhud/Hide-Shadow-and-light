@@ -48,7 +48,7 @@ namespace HideAndSeek.Editor
             LobbyPanelVisibility lobbyVisibility = canvas.gameObject.AddComponent<LobbyPanelVisibility>();
             SetReference(lobbyVisibility, "lobbyPanel", lobbyPanel);
             GameObject touchRoot = CreateTouchHud(canvas.transform);
-            CreateSettingsPanel(canvas.transform, inputSettings);
+            CreateSettingsPanel(canvas.transform, inputSettings, lobbyPanel);
             TouchHudBinder binder = canvas.gameObject.AddComponent<TouchHudBinder>();
             SetReference(binder, "controlsRoot", touchRoot.transform);
             TouchControlsVisibility visibility = canvas.gameObject.AddComponent<TouchControlsVisibility>();
@@ -106,8 +106,10 @@ namespace HideAndSeek.Editor
             GameObject panel = CreatePanel("LobbyPanel", parent,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(760f, 760f), new Color(0.035f, 0.045f, 0.06f, 0.96f));
-            CreateText("Title", panel.transform, "ПРЯТКИ 3D  /  ЛОББИ", 32,
-                new Vector2(0.06f, 0.88f), new Vector2(0.94f, 0.98f));
+            CreateText("Title", panel.transform, "ПРЯТКИ 3D  /  ЛОББИ", 30,
+                new Vector2(0.06f, 0.88f), new Vector2(0.68f, 0.98f));
+            CreateButton("OpenSettingsButton", panel.transform, "НАСТРОЙКИ",
+                new Vector2(0.72f, 0.89f), new Vector2(0.94f, 0.97f));
 
             TMP_InputField playerName = CreateInput("PlayerNameInput", panel.transform,
                 "Имя игрока", new Vector2(0.06f, 0.79f), new Vector2(0.48f, 0.87f));
@@ -250,20 +252,28 @@ namespace HideAndSeek.Editor
             buttonObject.AddComponent<Button>().transition = Selectable.Transition.None;
         }
 
-        private static void CreateSettingsPanel(Transform parent, InputSettings settings)
+        private static void CreateSettingsPanel(
+            Transform parent,
+            InputSettings settings,
+            GameObject lobbyPanel)
         {
             GameObject panel = CreatePanel("ControlSettings", parent,
-                new Vector2(0.5f, 0.02f), new Vector2(0.5f, 0.02f),
-                new Vector2(620f, 220f), new Color(0.04f, 0.055f, 0.075f, 0.94f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(680f, 430f), new Color(0.04f, 0.055f, 0.075f, 0.97f));
+
+            CreateText("SettingsTitle", panel.transform, "НАСТРОЙКИ ИГРЫ", 24,
+                new Vector2(0.04f, 0.87f), new Vector2(0.76f, 0.98f));
+            Button closeSettings = CreateButton("CloseSettingsButton", panel.transform, "ЗАКРЫТЬ",
+                new Vector2(0.80f, 0.88f), new Vector2(0.96f, 0.98f));
 
             CreateText("ControlModeLabel", panel.transform, "Клавиатура + мышь", 16,
-                new Vector2(0.04f, 0.82f), new Vector2(0.65f, 0.98f));
+                new Vector2(0.04f, 0.70f), new Vector2(0.65f, 0.83f));
             GameObject toggleObject = new GameObject("KeyboardMouseToggle",
                 typeof(RectTransform), typeof(Toggle), typeof(Image));
             RectTransform toggleRect = toggleObject.GetComponent<RectTransform>();
             toggleRect.SetParent(panel.transform, false);
-            toggleRect.anchorMin = new Vector2(0.82f, 0.83f);
-            toggleRect.anchorMax = new Vector2(0.94f, 0.97f);
+            toggleRect.anchorMin = new Vector2(0.82f, 0.71f);
+            toggleRect.anchorMax = new Vector2(0.94f, 0.83f);
             toggleRect.offsetMin = Vector2.zero;
             toggleRect.offsetMax = Vector2.zero;
             Toggle modeToggle = toggleObject.GetComponent<Toggle>();
@@ -273,26 +283,31 @@ namespace HideAndSeek.Editor
             SetReference(modeController, "modeToggle", modeToggle);
 
             CreateText("SensitivityLabel", panel.transform, "Чувствительность мыши", 15,
-                new Vector2(0.04f, 0.63f), new Vector2(0.34f, 0.79f));
+                new Vector2(0.04f, 0.53f), new Vector2(0.34f, 0.65f));
             Slider sensitivity = CreateSlider("MouseSensitivitySlider", panel.transform,
-                new Vector2(0.36f, 0.66f), new Vector2(0.94f, 0.76f));
+                new Vector2(0.36f, 0.55f), new Vector2(0.94f, 0.65f));
 
             CreateText("InvertMouseLabel", panel.transform, "Инвертировать ось Y", 15,
-                new Vector2(0.04f, 0.43f), new Vector2(0.65f, 0.59f));
+                new Vector2(0.04f, 0.36f), new Vector2(0.65f, 0.48f));
             Toggle invertToggle = CreateToggle("InvertMouseYToggle", panel.transform,
-                new Vector2(0.82f, 0.44f), new Vector2(0.94f, 0.58f));
+                new Vector2(0.82f, 0.37f), new Vector2(0.94f, 0.49f));
 
             TMP_Text qualityStatus = CreateText("QualityStatus", panel.transform, "Графика", 14,
-                new Vector2(0.04f, 0.24f), new Vector2(0.28f, 0.40f));
+                new Vector2(0.04f, 0.19f), new Vector2(0.28f, 0.31f));
             Button lowQuality = CreateButton("LowQualityButton", panel.transform, "НИЗКАЯ",
-                new Vector2(0.30f, 0.25f), new Vector2(0.49f, 0.39f));
+                new Vector2(0.30f, 0.19f), new Vector2(0.49f, 0.31f));
             Button mediumQuality = CreateButton("MediumQualityButton", panel.transform, "СРЕДНЯЯ",
-                new Vector2(0.51f, 0.25f), new Vector2(0.72f, 0.39f));
+                new Vector2(0.51f, 0.19f), new Vector2(0.72f, 0.31f));
             Button highQuality = CreateButton("HighQualityButton", panel.transform, "ВЫСОКАЯ",
-                new Vector2(0.74f, 0.25f), new Vector2(0.95f, 0.39f));
+                new Vector2(0.74f, 0.19f), new Vector2(0.95f, 0.31f));
+
+            Transform openButtonTransform = lobbyPanel.transform.Find("OpenSettingsButton");
+            Button openSettings = openButtonTransform != null
+                ? openButtonTransform.GetComponent<Button>()
+                : null;
 
             GameSettingsController settingsController =
-                panel.AddComponent<GameSettingsController>();
+                parent.gameObject.AddComponent<GameSettingsController>();
             SetReference(settingsController, "inputSettings", settings);
             SetReference(settingsController, "sensitivitySlider", sensitivity);
             SetReference(settingsController, "invertMouseYToggle", invertToggle);
@@ -300,6 +315,9 @@ namespace HideAndSeek.Editor
             SetReference(settingsController, "mediumQualityButton", mediumQuality);
             SetReference(settingsController, "highQualityButton", highQuality);
             SetReference(settingsController, "qualityStatusText", qualityStatus);
+            SetReference(settingsController, "settingsPanel", panel);
+            SetReference(settingsController, "openSettingsButton", openSettings);
+            SetReference(settingsController, "closeSettingsButton", closeSettings);
         }
 
         private static Toggle CreateToggle(
