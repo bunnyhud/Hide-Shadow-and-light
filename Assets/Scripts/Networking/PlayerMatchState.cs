@@ -126,8 +126,13 @@ namespace HideAndSeek.Networking
 
         private void OnHiddenChanged(bool oldValue, bool newValue)
         {
+            if (isLocalPlayer) return;
+
             foreach (Renderer renderer in GetComponentsInChildren<Renderer>())
-                renderer.enabled = !newValue || isLocalPlayer;
+            {
+                if (renderer != null)
+                    renderer.enabled = !newValue;
+            }
         }
     }
 }
