@@ -64,6 +64,14 @@ namespace HideAndSeek.Networking
             isHidden = value;
         }
 
+        [Server]
+        public void ServerOnHideableSpotDestroyed(uint spotNetId)
+        {
+            if (spotNetId == 0 || occupiedSpotNetId != spotNetId) return;
+            occupiedSpotNetId = 0;
+            isHidden = false;
+        }
+
         [Command]
         public void CmdTryCapture(uint targetNetId)
         {
