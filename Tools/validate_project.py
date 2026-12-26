@@ -28,6 +28,7 @@ REQUIRED_FILES = (
     "Assets/Scripts/Player/PlayerController.cs",
     "Assets/Scripts/Player/FlashlightController.cs",
     "Assets/Scripts/UI/LobbyUIController.cs",
+    "Assets/Scripts/UI/GameSettingsController.cs",
     "Assets/Scripts/UI/TouchStickUI.cs",
     "Assets/Scripts/UI/TouchActionButton.cs",
     "Assets/Scripts/UI/TouchHudBinder.cs",
