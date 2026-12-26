@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FILES = (
     "ProjectSettings/ProjectVersion.txt",
+    "Assets/Plugins/Android/AndroidManifest.xml",
     "Packages/manifest.json",
     "Assets/Scripts/Core/GameManager.cs",
     "Assets/Scripts/Core/MobileRuntimeTuning.cs",
@@ -75,6 +76,20 @@ def main() -> int:
         print("ОШИБКА: отсутствуют обязательные пакеты:")
         for name in missing_packages:
             print(f"  - {name}")
+        return 1
+
+    android_manifest = (ROOT / "Assets/Plugins/Android/AndroidManifest.xml").read_text(encoding="utf-8")
+    required_permissions = (
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.ACCESS_NETWORK_STATE",
+    )
+    missing_permissions = [permission for permission in required_permissions if permission not in android_manifest]
+    if missing_permissions:
+        print("ОШИБКА: в AndroidManifest.xml отсутствуют разрешения:")
+        for permission in missing_permissions:
+            print(f"  - {permission}")
         return 1
 
     version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
