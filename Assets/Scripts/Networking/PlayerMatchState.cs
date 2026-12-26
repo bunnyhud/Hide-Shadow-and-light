@@ -26,7 +26,11 @@ namespace HideAndSeek.Networking
         public void SetCaught(bool value)
         {
             isCaught = value;
-            if (value) isHidden = false;
+            if (value && isHidden)
+            {
+                isHidden = false;
+                RpcSetHiddenVisual(false);
+            }
         }
 
         [Server]
