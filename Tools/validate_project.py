@@ -13,6 +13,7 @@ REQUIRED_FILES = (
     "ProjectSettings/ProjectVersion.txt",
     "Packages/manifest.json",
     "Assets/Scripts/Core/GameManager.cs",
+    "Assets/Scripts/Core/MobileRuntimeTuning.cs",
     "Assets/Scripts/Networking/HideAndSeekNetworkManager.cs",
     "Assets/Scripts/Networking/PlayerMatchRole.cs",
     "Assets/Scripts/Networking/PlayerMatchState.cs",
