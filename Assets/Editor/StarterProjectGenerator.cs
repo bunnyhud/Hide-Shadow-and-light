@@ -275,7 +275,8 @@ namespace HideAndSeek.Editor
                 CreateAnchor($"HiderSpawn_{index + 1}", MapAnchorType.PlayerStart, position);
             }
 
-            CreateAnchor("SeekerSpawn_1", MapAnchorType.SeekerStart, new Vector3(0f, 1f, -42f));
+            CreateAnchor("SeekerSpawn_1", MapAnchorType.SeekerStart, new Vector3(-5f, 1f, -42f));
+            CreateAnchor("SeekerSpawn_2", MapAnchorType.SeekerStart, new Vector3(5f, 1f, -42f));
 
             Vector3[] hidingPositions =
             {
