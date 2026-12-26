@@ -57,6 +57,14 @@ namespace HideAndSeek.Networking
         {
             if (state == NetworkRoundState.Countdown)
             {
+                List<NetworkIdentity> players = GetPlayers();
+                if (players.Count < minimumPlayers || !AreAllPlayersReady(players))
+                {
+                    state = NetworkRoundState.Waiting;
+                    timeRemaining = 0f;
+                    return;
+                }
+
                 timeRemaining = Mathf.Max(0f, timeRemaining - Time.deltaTime);
                 if (timeRemaining <= 0f) ServerStartRound();
                 return;
@@ -188,10 +196,22 @@ namespace HideAndSeek.Networking
             {
                 PlayerMatchState player = identity.GetComponent<PlayerMatchState>();
                 if (player != null) player.SetRole(PlayerMatchRole.None);
+                LobbyPlayerInfo lobby = identity.GetComponent<LobbyPlayerInfo>();
+                if (lobby != null) lobby.ServerSetReady(false);
             }
             result = RoundResult.None;
             timeRemaining = 0f;
             state = NetworkRoundState.Waiting;
+        }
+
+        private static bool AreAllPlayersReady(List<NetworkIdentity> players)
+        {
+            foreach (NetworkIdentity identity in players)
+            {
+                LobbyPlayerInfo lobby = identity.GetComponent<LobbyPlayerInfo>();
+                if (lobby == null || !lobby.IsReady) return false;
+            }
+            return true;
         }
 
         private List<NetworkIdentity> GetPlayers()
