@@ -41,7 +41,7 @@ namespace HideAndSeek.Input
 
         public void SetMouseSensitivity(float value)
         {
-            mouseSensitivity = Mathf.Clamp(value, 0.01f, 10.0f);
+            mouseSensitivity = Mathf.Clamp(value, 0.1f, 3f);
             PlayerPrefs.SetFloat(MouseSensitivityKey, mouseSensitivity);
             PlayerPrefs.Save();
         }
