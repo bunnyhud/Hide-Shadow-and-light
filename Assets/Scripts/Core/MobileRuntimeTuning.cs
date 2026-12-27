@@ -8,11 +8,16 @@ namespace HideAndSeek.Core
         [SerializeField, Range(30, 120)] private int targetFrameRate = 60;
 
         private int previousSleepTimeout;
+        private int previousTargetFrameRate;
+        private int previousVSyncCount;
 
         private void Awake()
         {
             previousSleepTimeout = Screen.sleepTimeout;
-            Application.targetFrameRate = targetFrameRate;
+            previousTargetFrameRate = Application.targetFrameRate;
+            previousVSyncCount = QualitySettings.vSyncCount;
+
+            Application.targetFrameRate = Mathf.Clamp(targetFrameRate, 30, 120);
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
         }
@@ -20,6 +25,8 @@ namespace HideAndSeek.Core
         private void OnDestroy()
         {
             Screen.sleepTimeout = previousSleepTimeout;
+            Application.targetFrameRate = previousTargetFrameRate;
+            QualitySettings.vSyncCount = previousVSyncCount;
         }
     }
 }
