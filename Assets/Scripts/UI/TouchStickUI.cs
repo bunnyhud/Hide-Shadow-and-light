@@ -77,6 +77,18 @@ namespace HideAndSeek.UI
             else inputReader.SetMoveInput(Vector2.zero);
         }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                ResetStick();
+        }
+
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+                ResetStick();
+        }
+
         private void OnDisable()
         {
             ResetStick();
