@@ -72,17 +72,26 @@ namespace HideAndSeek.UI
         private void Start()
         {
             LoadPlayerName();
+            if (playerNameInput != null)
+                playerNameInput.onEndEdit.AddListener(HandlePlayerNameEdited);
             if (createRoomButton != null) createRoomButton.onClick.AddListener(CreateRoom);
             if (joinRoomButton != null) joinRoomButton.onClick.AddListener(JoinRoom);
             if (leaveRoomButton != null) leaveRoomButton.onClick.AddListener(LeaveRoom);
             if (readyButton != null) readyButton.onClick.AddListener(ToggleReady);
             if (startMatchButton != null) startMatchButton.onClick.AddListener(StartMatch);
             if (sendChatButton != null) sendChatButton.onClick.AddListener(SendChatMessage);
-            SetStatus("Не подключено");
+            if (NetworkServer.active)
+                SetStatus("Комната запущена");
+            else if (NetworkClient.active)
+                SetStatus("Подключено");
+            else
+                SetStatus("Не подключено");
         }
 
         private void OnDestroy()
         {
+            if (playerNameInput != null)
+                playerNameInput.onEndEdit.RemoveListener(HandlePlayerNameEdited);
             if (createRoomButton != null) createRoomButton.onClick.RemoveListener(CreateRoom);
             if (joinRoomButton != null) joinRoomButton.onClick.RemoveListener(JoinRoom);
             if (leaveRoomButton != null) leaveRoomButton.onClick.RemoveListener(LeaveRoom);
@@ -197,6 +206,11 @@ namespace HideAndSeek.UI
                 safeName = safeName.Substring(0, 20);
 
             playerNameInput.SetTextWithoutNotify(safeName);
+        }
+
+        private void HandlePlayerNameEdited(string value)
+        {
+            SavePlayerName();
         }
 
         private void SavePlayerName()
