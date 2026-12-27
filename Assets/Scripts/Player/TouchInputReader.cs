@@ -15,6 +15,23 @@ namespace HideAndSeek.Player
         public bool InteractPressed { get; private set; }
         public bool FlashlightPressed { get; private set; }
 
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                ResetInput();
+        }
+
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+                ResetInput();
+        }
+
+        private void OnDisable()
+        {
+            ResetInput();
+        }
+
         public void SetMoveInput(Vector2 value)
         {
             Move = Vector2.ClampMagnitude(value, 1f);
