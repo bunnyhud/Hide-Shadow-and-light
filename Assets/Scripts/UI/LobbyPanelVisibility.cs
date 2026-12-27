@@ -8,11 +8,16 @@ namespace HideAndSeek.UI
         [SerializeField] private GameObject lobbyPanel;
         private MatchRoundCoordinator coordinator;
         private NetworkRoundState lastState = (NetworkRoundState)(-1);
+        private float nextCoordinatorSearchTime;
 
         private void Update()
         {
-            if (coordinator == null)
+            if (coordinator == null && Time.unscaledTime >= nextCoordinatorSearchTime)
+            {
                 coordinator = FindObjectOfType<MatchRoundCoordinator>();
+                nextCoordinatorSearchTime = Time.unscaledTime + 1f;
+            }
+
             if (coordinator == null) return;
             if (lastState == coordinator.State) return;
 
