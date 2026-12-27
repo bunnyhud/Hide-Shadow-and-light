@@ -71,6 +71,7 @@ namespace HideAndSeek.UI
 
         private void Start()
         {
+            LoadPlayerName();
             if (createRoomButton != null) createRoomButton.onClick.AddListener(CreateRoom);
             if (joinRoomButton != null) joinRoomButton.onClick.AddListener(JoinRoom);
             if (leaveRoomButton != null) leaveRoomButton.onClick.AddListener(LeaveRoom);
@@ -180,6 +181,22 @@ namespace HideAndSeek.UI
             localChat.CmdSendMessage(message);
             chatInput.text = string.Empty;
             chatInput.ActivateInputField();
+        }
+
+        private void LoadPlayerName()
+        {
+            if (playerNameInput == null)
+                return;
+
+            string savedName = PlayerPrefs.GetString("player_display_name", "Игрок");
+            string safeName = string.IsNullOrWhiteSpace(savedName)
+                ? "Игрок"
+                : savedName.Trim();
+
+            if (safeName.Length > 20)
+                safeName = safeName.Substring(0, 20);
+
+            playerNameInput.SetTextWithoutNotify(safeName);
         }
 
         private void SavePlayerName()
