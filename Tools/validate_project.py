@@ -34,6 +34,7 @@ REQUIRED_FILES = (
     "Assets/Scripts/UI/LobbyUIController.cs",
     "Assets/Scripts/UI/GameSettingsController.cs",
     "Assets/Scripts/UI/TouchStickUI.cs",
+    "Assets/Scripts/Input/KeyboardMouseInputReader.cs",
     "Assets/Scripts/UI/TouchActionButton.cs",
     "Assets/Scripts/UI/TouchHudBinder.cs",
     "Assets/Scripts/UI/MatchHudPresenter.cs",
@@ -95,6 +96,33 @@ def main() -> int:
     lan_discovery = (ROOT / "Assets/Scripts/Networking/LanRoomDiscovery.cs").read_text(encoding="utf-8")
     if "ClearDiscoveredRooms();" not in lan_discovery or "private void ClearDiscoveredRooms()" not in lan_discovery:
         print("ОШИБКА: LAN discovery должен очищать устаревшие комнаты при паузе приложения.")
+        return 1
+
+    touch_stick = (ROOT / "Assets/Scripts/UI/TouchStickUI.cs").read_text(encoding="utf-8")
+    required_touch_lifecycle = (
+        "private void OnApplicationFocus(bool hasFocus)",
+        "private void OnApplicationPause(bool isPaused)",
+        "ResetStick();",
+    )
+    missing_touch_lifecycle = [
+        marker for marker in required_touch_lifecycle if marker not in touch_stick
+    ]
+    if missing_touch_lifecycle:
+        print("ОШИБКА: TouchStickUI должен сбрасывать ввод при потере фокуса и паузе.")
+        return 1
+
+    keyboard_reader = (ROOT / "Assets/Scripts/Input/KeyboardMouseInputReader.cs").read_text(encoding="utf-8")
+    required_keyboard_lifecycle = (
+        "private void OnApplicationFocus(bool hasFocus)",
+        "private void OnApplicationPause(bool isPaused)",
+        "ReleaseCursor();",
+        "ResetInput();",
+    )
+    missing_keyboard_lifecycle = [
+        marker for marker in required_keyboard_lifecycle if marker not in keyboard_reader
+    ]
+    if missing_keyboard_lifecycle:
+        print("ОШИБКА: KeyboardMouseInputReader должен освобождать курсор и сбрасывать ввод при паузе.")
         return 1
 
     version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
