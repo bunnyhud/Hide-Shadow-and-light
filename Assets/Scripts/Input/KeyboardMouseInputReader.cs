@@ -27,9 +27,33 @@ namespace HideAndSeek.Input
 
         private void OnDisable()
         {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            ReleaseCursor();
             ResetInput();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus)
+            {
+                ApplyCursorState();
+                return;
+            }
+
+            ReleaseCursor();
+            ResetInput();
+        }
+
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+            {
+                ReleaseCursor();
+                ResetInput();
+            }
+            else
+            {
+                ApplyCursorState();
+            }
         }
 
         private void Update()
@@ -136,6 +160,12 @@ namespace HideAndSeek.Input
         {
             return (positivePressed ? 1.0f : 0.0f) -
                    (negativePressed ? 1.0f : 0.0f);
+        }
+
+        private static void ReleaseCursor()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         private void ResetInput()
