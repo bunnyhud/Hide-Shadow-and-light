@@ -17,6 +17,7 @@ namespace HideAndSeek.UI
         private MatchRoundCoordinator coordinator;
         private NetworkIdentity cachedLocalIdentity;
         private PlayerMatchState localPlayer;
+        private FlashlightController localFlashlight;
         private float nextCoordinatorSearchTime;
         private float noiseVisibleUntil;
 
@@ -52,6 +53,9 @@ namespace HideAndSeek.UI
                 localPlayer = cachedLocalIdentity != null
                     ? cachedLocalIdentity.GetComponent<PlayerMatchState>()
                     : null;
+                localFlashlight = localPlayer != null
+                    ? localPlayer.GetComponent<FlashlightController>()
+                    : null;
             }
 
             if (noiseText != null && Time.time > noiseVisibleUntil)
@@ -77,11 +81,10 @@ namespace HideAndSeek.UI
                 return;
             }
 
-            FlashlightController flashlight = localPlayer.GetComponent<FlashlightController>();
             if (batteryText != null)
             {
-                batteryText.text = flashlight != null
-                    ? $"БАТАРЕЯ: {Mathf.RoundToInt(flashlight.BatteryNormalized * 100f)}%"
+                batteryText.text = localFlashlight != null
+                    ? $"БАТАРЕЯ: {Mathf.RoundToInt(localFlashlight.BatteryNormalized * 100f)}%"
                     : "ФОНАРЬ: —";
             }
 
