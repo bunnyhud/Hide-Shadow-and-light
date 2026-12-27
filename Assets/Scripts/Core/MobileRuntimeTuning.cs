@@ -10,8 +10,9 @@ namespace HideAndSeek.Core
         private int previousSleepTimeout;
         private int previousTargetFrameRate;
         private int previousVSyncCount;
+        private bool settingsApplied;
 
-        private void Awake()
+        private void OnEnable()
         {
             previousSleepTimeout = Screen.sleepTimeout;
             previousTargetFrameRate = Application.targetFrameRate;
@@ -20,13 +21,18 @@ namespace HideAndSeek.Core
             Application.targetFrameRate = Mathf.Clamp(targetFrameRate, 30, 120);
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            settingsApplied = true;
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
+            if (!settingsApplied)
+                return;
+
             Screen.sleepTimeout = previousSleepTimeout;
             Application.targetFrameRate = previousTargetFrameRate;
             QualitySettings.vSyncCount = previousVSyncCount;
+            settingsApplied = false;
         }
     }
 }
